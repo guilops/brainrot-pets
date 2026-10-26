@@ -1,10 +1,11 @@
 "use strict";
 
 const SAVE_KEY = "brainrotPetsSaveV1";
-const EGG_COST = 15;
+const EGG_COST = 35;
 const MAX_OFFLINE_SECONDS = 4 * 60 * 60;
-const EGG_COST_GROWTH = 1.045;
-const NEW_PET_CHANCE = 0.85;
+const EGG_COST_GROWTH = 1.075;
+const NEW_PET_CHANCE = 0.65;
+const COMBO_WINDOW_MS = 1800;
 
 const pets = [
   { name: "Sapo Meme", emoji: "🐸", rarity: "Comum", cps: 0.5, weight: 12, unlockAt: 0, description: "O rei dos pulinhos e dos memes. Começou humilde, mas nunca para de render moedas." },
@@ -51,8 +52,67 @@ const pets = [
   { name: "Deus do Brainrot", emoji: "🧠", rarity: "Divino", cps: 220, weight: 0.7, unlockAt: 400, description: "A criatura suprema do caos. Quando aparece, a coleção vira lenda." },
   { name: "Gato Astronauta", emoji: "👨‍🚀", rarity: "Divino", cps: 300, weight: 0.5, unlockAt: 450, description: "Foi até a lua atrás de queijo e voltou com uma galáxia de moedas." },
   { name: "Refrigerante Cósmico", emoji: "🥤", rarity: "Divino", cps: 420, weight: 0.35, unlockAt: 500, description: "Uma bebida tão lendária que cada bolha vale uma chuva de braincoins." },
-  { name: "Ovo Supremo", emoji: "🥚", rarity: "Divino", cps: 600, weight: 0.2, unlockAt: 600, description: "O mistério final! Um ovo que chocou a si mesmo e virou uma lenda viva." }
+  { name: "Ovo Supremo", emoji: "🥚", rarity: "Divino", cps: 600, weight: 0.2, unlockAt: 600, description: "O mistério final! Um ovo que chocou a si mesmo e virou uma lenda viva." },
+  { name: "Capivara Astral", emoji: "🪐", rarity: "Divino", cps: 680, weight: 0.8, description: "Medita entre planetas e atrai moedas com sua calma cósmica." },
+  { name: "Galo de Neon", emoji: "🐓", rarity: "Divino", cps: 720, weight: 0.8, description: "Canta tão alto que até as estrelas acordam para pagar moedas." },
+  { name: "Vaca Pixelada", emoji: "🐄", rarity: "Divino", cps: 760, weight: 0.8, description: "Muuuuito rara: cada pixel dela vale um punhado de braincoins." },
+  { name: "Lhama DJ", emoji: "🎧", rarity: "Divino", cps: 800, weight: 0.8, description: "Seu remix de alpaca faz chover moedas na pista." },
+  { name: "Jacaré de Patins", emoji: "🐊", rarity: "Divino", cps: 840, weight: 0.8, description: "Desliza pelo pântano sem perder uma moeda pelo caminho." },
+  { name: "Polvo Espacial", emoji: "🐙", rarity: "Divino", cps: 880, weight: 0.8, description: "Usa oito tentáculos para coletar tesouros em oito galáxias." },
+  { name: "Pão de Queijo Ninja", emoji: "🧀", rarity: "Divino", cps: 920, weight: 0.8, description: "Some num piscar de olhos e deixa um cheirinho de moedas." },
+  { name: "Piranha de Glitter", emoji: "🐟", rarity: "Divino", cps: 960, weight: 0.8, description: "Brilha tanto que os tesouros nadam direto até ela." },
+  { name: "Corgi Cometa", emoji: "🐕", rarity: "Divino", cps: 1000, weight: 0.8, description: "Cruza o céu deixando um rastro de patinhas brilhantes." },
+  { name: "Salsicha Mágica", emoji: "🌭", rarity: "Divino", cps: 1040, weight: 0.8, description: "Um lanche encantado que nunca acaba e sempre rende." },
+  { name: "Abelha Robótica", emoji: "🐝", rarity: "Divino", cps: 1080, weight: 0.8, description: "Poliniza planetas inteiros e fabrica moedas sem descanso." },
+  { name: "Foca Influencer", emoji: "🦭", rarity: "Divino", cps: 1120, weight: 0.8, description: "Seu joinha viraliza e cada curtida vira braincoin." },
+  { name: "Bode do Caos", emoji: "🐐", rarity: "Divino", cps: 1160, weight: 0.8, description: "Dá cabeçadas na sorte e abre caminho para uma fortuna." },
+  { name: "Coruja das Galáxias", emoji: "🦉", rarity: "Divino", cps: 1200, weight: 0.8, description: "Enxerga moedas escondidas até do outro lado do universo." },
+  { name: "Melancia Samurai", emoji: "🍉", rarity: "Divino", cps: 1240, weight: 0.8, description: "Corta o calor e acumula moedas com golpes refrescantes." },
+  { name: "Tatu Lunar", emoji: "🌙", rarity: "Celestial", cps: 1300, weight: 0.65, description: "Cavou um túnel até a lua e voltou cheio de tesouros." },
+  { name: "Macarrão Voador", emoji: "🍝", rarity: "Celestial", cps: 1360, weight: 0.65, description: "Uma massa levitando que enrola moedas no garfo." },
+  { name: "Cavalo-marinho Punk", emoji: "🐴", rarity: "Celestial", cps: 1420, weight: 0.65, description: "Nada contra a corrente ao som de guitarras submarinas." },
+  { name: "Donut Furacão", emoji: "🍩", rarity: "Celestial", cps: 1480, weight: 0.65, description: "Gira tão rápido que puxa moedas para o centro." },
+  { name: "Panda Samurai", emoji: "🐼", rarity: "Celestial", cps: 1540, weight: 0.65, description: "Domina a arte do bambu e da coleta silenciosa." },
+  { name: "Esquilo Vulcânico", emoji: "🐿️", rarity: "Celestial", cps: 1600, weight: 0.65, description: "Guarda castanhas quentes e moedas ainda mais quentes." },
+  { name: "Lobo de Gelatina", emoji: "🐺", rarity: "Celestial", cps: 1660, weight: 0.65, description: "Uiva e treme de alegria sempre que encontra uma moeda." },
+  { name: "Ganso Supremo", emoji: "🪿", rarity: "Celestial", cps: 1720, weight: 0.65, description: "Protege seu tesouro com bicadas lendárias." },
+  { name: "Caracol Relâmpago", emoji: "🐌", rarity: "Celestial", cps: 1780, weight: 0.65, description: "É o mais rápido entre os lentos e deixa brilho no caminho." },
+  { name: "Banana Cósmica", emoji: "🍌", rarity: "Celestial", cps: 1840, weight: 0.65, description: "Descascada por astronautas, recheada de energia estelar." },
+  { name: "Porquinho Astral", emoji: "🐷", rarity: "Celestial", cps: 1900, weight: 0.65, description: "Seu cofrinho tem um portal direto para as estrelas." },
+  { name: "Rato Mago", emoji: "🐭", rarity: "Celestial", cps: 1960, weight: 0.65, description: "Transforma migalhas em moedas com um toque de varinha." },
+  { name: "Sapo de Cristal", emoji: "🐸", rarity: "Celestial", cps: 2020, weight: 0.65, description: "Seu coaxar cristalino faz tesouros brotarem do chão." },
+  { name: "Dragão de Pijama", emoji: "🐉", rarity: "Celestial", cps: 2080, weight: 0.65, description: "Dorme sobre moedas e sonha com montanhas ainda maiores." },
+  { name: "Monstro do Wi-Fi", emoji: "👾", rarity: "Celestial", cps: 2140, weight: 0.65, description: "Conecta sua coleção a uma rede secreta de braincoins." },
+  { name: "Girafa Galáctica", emoji: "🦒", rarity: "Cósmico", cps: 2220, weight: 0.5, description: "Alcança constelações distantes com seu pescoço estrelado." },
+  { name: "Cupcake Vampiro", emoji: "🧁", rarity: "Cósmico", cps: 2300, weight: 0.5, description: "Morde docinhos à noite e guarda o recheio em moedas." },
+  { name: "Camaleão Holográfico", emoji: "🦎", rarity: "Cósmico", cps: 2380, weight: 0.5, description: "Muda de cor para combinar com qualquer pilha de moedas." },
+  { name: "Cachorro-quente Cósmico", emoji: "🌭", rarity: "Cósmico", cps: 2460, weight: 0.5, description: "Um lanche interplanetário que nunca perde o molho." },
+  { name: "T-Rex de Pantufa", emoji: "🦖", rarity: "Cósmico", cps: 2540, weight: 0.5, description: "Seus passos fofos fazem tremer os cofres da galáxia." },
+  { name: "Robô Abacate", emoji: "🥑", rarity: "Cósmico", cps: 2620, weight: 0.5, description: "Metade máquina, metade fruta, cem por cento lucrativo." },
+  { name: "Unicórnio de Lava", emoji: "🦄", rarity: "Cósmico", cps: 2700, weight: 0.5, description: "Galopa por rios de lava deixando moedas derretidas." },
+  { name: "Estrela-do-mar DJ", emoji: "⭐", rarity: "Cósmico", cps: 2780, weight: 0.5, description: "Seu set aquático faz até os recifes dançarem." },
+  { name: "Biscoito Ninja", emoji: "🍪", rarity: "Cósmico", cps: 2860, weight: 0.5, description: "Crocante, veloz e especialista em golpes açucarados." },
+  { name: "Múmia de Algodão", emoji: "🍬", rarity: "Cósmico", cps: 2940, weight: 0.5, description: "Enrolada em fios doces que se transformam em moedas." },
+  { name: "Pato Interdimensional", emoji: "🦆", rarity: "Cósmico", cps: 3020, weight: 0.5, description: "Faz quá em várias dimensões ao mesmo tempo." },
+  { name: "Café Maluco", emoji: "☕", rarity: "Cósmico", cps: 3100, weight: 0.5, description: "Tão forte que desperta até moedas adormecidas." },
+  { name: "Tigre Arco-íris", emoji: "🐯", rarity: "Cósmico", cps: 3180, weight: 0.5, description: "Corre por pontes coloridas recolhendo brilho e fortuna." },
+  { name: "Pinguim Vulcão", emoji: "🐧", rarity: "Cósmico", cps: 3260, weight: 0.5, description: "Adora o frio, mas sua mochila guarda lava e moedas." },
+  { name: "Nuvem de Pipoca", emoji: "🍿", rarity: "Cósmico", cps: 3340, weight: 0.5, description: "Chove pipoca doce e braincoins por onde passa." },
+  { name: "Capivara Multiversal", emoji: "🦫", rarity: "Cósmico", cps: 3420, weight: 0.5, description: "A mesma capivara tranquila em todos os universos." },
+  { name: "Rei do Wi-Fi", emoji: "📡", rarity: "Supremo", cps: 3520, weight: 0.35, description: "Seu sinal alcança tesouros escondidos em qualquer lugar." },
+  { name: "Dragão dos Memes", emoji: "🐲", rarity: "Supremo", cps: 3620, weight: 0.35, description: "Solta memes tão raros que viram moedas na hora." },
+  { name: "Buraco Negro Fofinho", emoji: "🕳️", rarity: "Supremo", cps: 3720, weight: 0.35, description: "Engole moedas com carinho e nunca fica satisfeito." },
+  { name: "Gelatina Infinita", emoji: "🟣", rarity: "Supremo", cps: 3820, weight: 0.35, description: "Se divide sem parar e cada pedacinho vale uma fortuna." },
+  { name: "Lorde do Caos", emoji: "😈", rarity: "Supremo", cps: 3920, weight: 0.35, description: "Bagunça o universo inteiro, mas organiza muito bem as moedas." },
+  { name: "Ovo de Outra Dimensão", emoji: "🥚", rarity: "Supremo", cps: 4020, weight: 0.35, description: "Veio de tão longe que até o mistério rende braincoins." },
+  { name: "Hamster Cósmico Infinito", emoji: "🐹", rarity: "Supremo", cps: 4120, weight: 0.35, description: "Corre numa rodinha que gira todas as galáxias." },
+  { name: "Brainrot Supremo", emoji: "🧠", rarity: "Supremo", cps: 4220, weight: 0.35, description: "A essência definitiva do caos fofo e da renda passiva." },
+  { name: "Lenda do Clique", emoji: "👆", rarity: "Supremo", cps: 4320, weight: 0.35, description: "A centésima lenda: cada toque seu virou uma história." }
 ];
+
+for (const [index, pet] of pets.entries()) {
+  pet.unlockAt = index === 0 ? 0 : Math.round(10 * index ** 1.8);
+}
 
 const upgrades = [
   { id: "glove", name: "Luva Turbo", emoji: "🧤", description: "+1 moeda por clique", baseCost: 15, clickBonus: 1, cpsBonus: 0 },
@@ -70,7 +130,9 @@ const upgrades = [
   { id: "golden-carrot", name: "Cenoura Dourada", emoji: "🥕", description: "+4 moedas/s por pet", baseCost: 420, cpsPerPet: 4 },
   { id: "mega-click", name: "Mega Tap", emoji: "💥", description: "+15 moedas por clique", baseCost: 600, clickBonus: 15, cpsBonus: 0 },
   { id: "time-machine", name: "Máquina do Tempo", emoji: "⏰", description: "+25 moedas por segundo", baseCost: 800, clickBonus: 0, cpsBonus: 25 },
-  { id: "diamond-glove", name: "Luva de Diamante", emoji: "💎", description: "Multiplica sua força de clique por 2", baseCost: 1200, clickMultiplier: 2, cpsBonus: 0 }
+  { id: "diamond-glove", name: "Luva de Diamante", emoji: "💎", description: "Multiplica sua força de clique por 2", baseCost: 1200, clickMultiplier: 2, cpsBonus: 0 },
+  { id: "double-boost", name: "Turbo x2", emoji: "⚡", description: "Cada clique vale x2 por 15 segundos", baseCost: 90, temporaryMultiplier: 2, durationSeconds: 15 },
+  { id: "triple-boost", name: "Caos x3", emoji: "💥", description: "Cada clique vale x3 por 10 segundos", baseCost: 225, temporaryMultiplier: 3, durationSeconds: 10 }
 ];
 
 const achievements = [
@@ -86,6 +148,8 @@ const defaultState = () => ({
   totalClicks: 0,
   clickPower: 1,
   upgrades: Object.fromEntries(upgrades.map((upgrade) => [upgrade.id, 0])),
+  boostPurchases: Object.fromEntries(upgrades.filter((upgrade) => upgrade.temporaryMultiplier).map((upgrade) => [upgrade.id, 0])),
+  activeBoosts: Object.fromEntries(upgrades.filter((upgrade) => upgrade.temporaryMultiplier).map((upgrade) => [upgrade.id, 0])),
   pets: {},
   selectedPet: null,
   eggsHatched: 0,
@@ -97,6 +161,8 @@ const defaultState = () => ({
 let state = loadState();
 let audioContext;
 let hatchInProgress = false;
+let comboCount = 0;
+let lastClickAt = 0;
 let lastSaveTime = Date.now();
 let currentMode = "menu";
 let timedRun = null;
@@ -146,6 +212,7 @@ const ui = {
   openModeButton: document.getElementById("open-mode-button"),
   clickButton: document.getElementById("click-button")
 };
+ui.comboIndicator = document.getElementById("combo-indicator");
 
 function loadState() {
   try {
@@ -158,6 +225,10 @@ function loadState() {
     clean.upgrades = { ...clean.upgrades, ...(saved.upgrades || {}) };
     for (const upgrade of upgrades) {
       clean.upgrades[upgrade.id] = Math.floor(finiteNonNegative(clean.upgrades[upgrade.id]));
+    }
+    for (const upgrade of upgrades.filter((item) => item.temporaryMultiplier)) {
+      clean.boostPurchases[upgrade.id] = Math.floor(finiteNonNegative(saved.boostPurchases && saved.boostPurchases[upgrade.id]));
+      clean.activeBoosts[upgrade.id] = finiteNonNegative(saved.activeBoosts && saved.activeBoosts[upgrade.id]);
     }
     if (saved.pets && typeof saved.pets === "object") {
       for (const pet of pets) clean.pets[pet.name] = Math.floor(finiteNonNegative(saved.pets[pet.name]));
@@ -198,6 +269,7 @@ function saveState() {
 function getCps() {
   const petIncome = pets.reduce((sum, pet) => sum + (state.pets[pet.name] || 0) * pet.cps, 0);
   const upgradeIncome = upgrades.reduce((sum, upgrade) => {
+    if (upgrade.temporaryMultiplier) return sum;
     const level = state.upgrades[upgrade.id];
     return sum + level * (upgrade.cpsBonus || 0) + level * (upgrade.cpsPerPet || 0) * getPetCount();
   }, 0);
@@ -211,6 +283,18 @@ function getClickPower() {
   );
 }
 
+function getActiveBoostMultiplier(now = Date.now()) {
+  return upgrades.reduce((multiplier, upgrade) => {
+    return upgrade.temporaryMultiplier && state.activeBoosts[upgrade.id] > now
+      ? multiplier * upgrade.temporaryMultiplier
+      : multiplier;
+  }, 1);
+}
+
+function getComboMultiplier() {
+  return comboCount >= 12 ? 3 : comboCount >= 5 ? 2 : 1;
+}
+
 function getPetCount() {
   return Object.values(state.pets).reduce((sum, count) => sum + count, 0);
 }
@@ -221,7 +305,7 @@ function getEggCost() {
     0
   ));
   const growingCost = EGG_COST * Math.pow(EGG_COST_GROWTH, state.eggsHatched);
-  return Math.min(150, Math.max(5, Math.ceil(growingCost * (1 - discount))));
+  return Math.max(10, Math.ceil(growingCost * (1 - discount)));
 }
 
 function getAvailablePets(clickCount = state.totalClicks) {
@@ -245,7 +329,10 @@ function formatNumber(number) {
 }
 
 function getUpgradeCost(upgrade) {
-  return Math.floor(upgrade.baseCost * Math.pow(1.42, state.upgrades[upgrade.id]));
+  const purchaseCount = upgrade.temporaryMultiplier
+    ? state.boostPurchases[upgrade.id]
+    : state.upgrades[upgrade.id];
+  return Math.ceil(upgrade.baseCost * 2 * Math.pow(1.55, purchaseCount));
 }
 
 function getLevelInfo() {
@@ -307,6 +394,7 @@ function render() {
   ui.hatchButton.disabled = currentMode === "finished" || currentMode === "menu" || timerExpired || hatchInProgress || state.coins < getEggCost();
   ui.eggCost.textContent = formatNumber(getEggCost());
   renderTimer();
+  renderCombo();
   renderActivePet();
   renderUpgrades();
   renderCollection();
@@ -334,19 +422,42 @@ function renderUpgrades() {
     description.textContent = upgrade.description;
     const level = document.createElement("div");
     level.className = "upgrade-level";
-    level.textContent = `Nível ${state.upgrades[upgrade.id]}`;
+    level.id = `upgrade-level-${upgrade.id}`;
+    level.textContent = upgrade.temporaryMultiplier
+      ? `Compras: ${state.boostPurchases[upgrade.id]}`
+      : `Nível ${state.upgrades[upgrade.id]}`;
     const button = document.createElement("button");
     button.className = "upgrade-buy";
     button.type = "button";
     button.disabled = currentMode === "finished" || currentMode === "menu" ||
       (currentMode === "timed" && timedRun && Date.now() >= timedRun.deadline) || state.coins < cost;
-    button.setAttribute("aria-label", `Comprar ${upgrade.name} por ${formatNumber(cost)} moedas`);
-    button.innerHTML = `COMPRAR<span>🪙 ${formatNumber(cost)}</span>`;
+    button.setAttribute("aria-label", `${upgrade.temporaryMultiplier ? "Ativar" : "Comprar"} ${upgrade.name} por ${formatNumber(cost)} moedas`);
+    button.innerHTML = `${upgrade.temporaryMultiplier ? "ATIVAR" : "COMPRAR"}<span>🪙 ${formatNumber(cost)}</span>`;
     button.addEventListener("click", () => buyUpgrade(upgrade.id));
     copy.append(name, description, level);
     item.append(icon, copy, button);
     ui.upgradeList.append(item);
   }
+  renderBoostTimers();
+}
+
+function renderBoostTimers() {
+  const now = Date.now();
+  for (const upgrade of upgrades.filter((item) => item.temporaryMultiplier)) {
+    const label = document.getElementById(`upgrade-level-${upgrade.id}`);
+    if (!label) continue;
+    const remainingSeconds = Math.ceil((state.activeBoosts[upgrade.id] - now) / 1000);
+    const text = remainingSeconds > 0
+      ? `Ativo: ${remainingSeconds}s · compras: ${state.boostPurchases[upgrade.id]}`
+      : `Compras: ${state.boostPurchases[upgrade.id]}`;
+    if (label.textContent !== text) label.textContent = text;
+  }
+}
+
+function renderCombo() {
+  const multiplier = getActiveBoostMultiplier() * getComboMultiplier();
+  ui.comboIndicator.textContent = `⚡ x${formatNumber(multiplier)}${comboCount >= 5 ? ` · COMBO ${comboCount}` : ` · ${comboCount}/5 taps`}`;
+  ui.comboIndicator.classList.toggle("combo-boosted", multiplier > 1);
 }
 
 function renderCollection() {
@@ -539,10 +650,17 @@ function buyUpgrade(id) {
   const cost = getUpgradeCost(upgrade);
   if (state.coins < cost) return;
   state.coins -= cost;
-  state.upgrades[id] += 1;
-  state.clickPower += upgrade.clickBonus || 0;
+  if (upgrade.temporaryMultiplier) {
+    state.boostPurchases[id] += 1;
+    state.activeBoosts[id] = Math.max(Date.now(), state.activeBoosts[id]) + upgrade.durationSeconds * 1000;
+    showToast(`${upgrade.emoji} ${upgrade.name} ativado por ${upgrade.durationSeconds}s!`);
+  } else {
+    state.upgrades[id] += 1;
+    state.clickPower += upgrade.clickBonus || 0;
+    showToast(`${upgrade.emoji} ${upgrade.name} comprado!`);
+  }
   playTone(540, 0.08, "sine");
-  showToast(`${upgrade.emoji} ${upgrade.name} comprado!`);
+  renderCombo();
   checkAchievements();
   saveState();
   render();
@@ -550,20 +668,51 @@ function buyUpgrade(id) {
 
 function handleClick(event) {
   if (!canPlay()) return;
+  const now = Date.now();
+  comboCount = now - lastClickAt <= COMBO_WINDOW_MS ? comboCount + 1 : 1;
+  lastClickAt = now;
   const previousClicks = state.totalClicks;
-  const clickReward = getClickPower();
+  const clickMultiplier = getActiveBoostMultiplier(now) * getComboMultiplier();
+  const clickReward = getClickPower() * clickMultiplier;
   state.coins += clickReward;
   state.totalCoinsEarned += clickReward;
   state.totalClicks += 1;
   if (announcePetUnlock(previousClicks, state.totalClicks)) saveState();
   const button = event.currentTarget;
   button.classList.add("is-clicked");
+  button.classList.toggle("boosted", clickMultiplier > 1);
   window.setTimeout(() => button.classList.remove("is-clicked"), 95);
-  createFloatingCoin(event, `+${formatNumber(clickReward)}`);
+  createFloatingCoin(event, `+${formatNumber(clickReward)}${clickMultiplier > 1 ? ` · x${formatNumber(clickMultiplier)}` : ""}`);
+  createClickParticles(event);
+  window.setTimeout(() => {
+    if (lastClickAt !== now) return;
+    comboCount = 0;
+    button.classList.remove("boosted");
+    renderCombo();
+  }, COMBO_WINDOW_MS + 25);
   playTone(380 + Math.random() * 160, 0.045, "triangle", 0.035);
   if (navigator.vibrate) navigator.vibrate(8);
   checkAchievements();
   render();
+}
+
+function createClickParticles(event) {
+  const zone = document.querySelector(".click-zone");
+  const zoneRect = zone.getBoundingClientRect();
+  const x = event.clientX || zoneRect.left + zoneRect.width / 2;
+  const y = event.clientY || zoneRect.top + zoneRect.height / 2;
+  for (const [index, emoji] of ["✨", "⭐", "🪙", "💫"].entries()) {
+    const particle = document.createElement("span");
+    particle.className = "click-particle";
+    particle.setAttribute("aria-hidden", "true");
+    particle.textContent = emoji;
+    particle.style.left = `${Math.min(Math.max(x - zoneRect.left, 24), zoneRect.width - 24)}px`;
+    particle.style.top = `${Math.max(y - zoneRect.top - 12, 48)}px`;
+    particle.style.setProperty("--particle-x", `${Math.cos(index * Math.PI / 2) * 48}px`);
+    particle.style.setProperty("--particle-y", `${Math.sin(index * Math.PI / 2) * 48 - 18}px`);
+    zone.append(particle);
+    window.setTimeout(() => particle.remove(), 700);
+  }
 }
 
 function createFloatingCoin(event, text) {
@@ -829,11 +978,6 @@ async function shareMessage(message, title) {
   }
 }
 
-function requestAdBoost() {
-  // Integre aqui o SDK do anúncio recompensado e aplique o bônus somente após a confirmação do provedor.
-  showToast("🎬 O anúncio recompensado ainda não está conectado.");
-}
-
 function registerMonetagServiceWorker() {
   if (!("serviceWorker" in navigator) || window.location.protocol === "file:") return;
 
@@ -871,7 +1015,6 @@ ui.modeDialog.addEventListener("cancel", (event) => event.preventDefault());
 document.getElementById("click-button").addEventListener("click", handleClick);
 ui.hatchButton.addEventListener("click", hatchPet);
 document.getElementById("share-button").addEventListener("click", shareRecord);
-document.getElementById("ad-boost-button").addEventListener("click", requestAdBoost);
 ui.petDialogClose.addEventListener("click", () => ui.petDialog.close());
 ui.petSelectButton.addEventListener("click", () => selectPet(ui.petSelectButton.dataset.petName));
 ui.petDialog.addEventListener("click", (event) => {
@@ -903,6 +1046,11 @@ window.setInterval(() => {
 }, 1000);
 
 window.setInterval(updateTimedRun, 200);
+window.setInterval(() => {
+  renderBoostTimers();
+  renderCombo();
+}, 1000);
+
 window.setInterval(() => {
   if (currentMode === "normal" && Date.now() - lastSaveTime >= 5000) saveState();
 }, 5000);

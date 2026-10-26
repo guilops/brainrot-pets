@@ -77,8 +77,11 @@ h1 { margin-bottom: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.45px
 
 .click-zone { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 345px; margin-top: 14px; padding: 20px 16px 14px; overflow: hidden; border: 1px solid #f0ebf7; border-radius: 21px; background: rgba(255,255,255,.76); box-shadow: var(--card-shadow); }
 .click-hint { color: #a097b1; font-size: 9px; font-weight: 900; letter-spacing: .95px; }
+.combo-indicator { min-height: 25px; margin-top: 8px; padding: 5px 11px; border: 1px solid #eee8f7; border-radius: 20px; background: #faf8ff; color: #9488a8; font-size: 9px; font-weight: 1000; letter-spacing: .4px; transition: transform .15s, color .15s, background .15s; }
+.combo-indicator.combo-boosted { transform: scale(1.08); border-color: #f9d88b; background: #fff7df; color: #c17e22; }
 .pet-button { position: relative; display: grid; place-items: center; width: 205px; height: 205px; margin: 5px 0 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .pet-glow { position: absolute; inset: 17px; border-radius: 50%; background: radial-gradient(circle, #fff1a5 0, #fff8d9 50%, #fff9e8 72%, transparent 73%); transition: transform .15s; }
+.pet-button.boosted .pet-glow { background: radial-gradient(circle, #ffe98c 0, #fff3c0 48%, #fff9e8 72%, transparent 73%); animation: boost-glow .6s ease-in-out infinite alternate; }
 .pet-character { position: relative; z-index: 1; display: block; font-size: 112px; line-height: 1; filter: drop-shadow(0 9px 5px #6e4b1327); transition: transform .12s; user-select: none; }
 .pet-button:hover .pet-character { transform: translateY(-4px) rotate(-4deg) scale(1.04); }
 .pet-button:active .pet-character, .pet-button.is-clicked .pet-character { transform: scale(.87) rotate(7deg); }
@@ -148,6 +151,9 @@ h1 { margin-bottom: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.45px
 .pet-card-rarity.lendario { color: #e3a323; }
 .pet-card-rarity.mitico { color: #e05ca7; }
 .pet-card-rarity.divino { color: #5187dc; }
+.pet-card-rarity.celestial { color: #328ba0; }
+.pet-card-rarity.cosmico { color: #6655bb; }
+.pet-card-rarity.supremo { color: #c65b39; }
 .pet-card-count { grid-column: 3; grid-row: 1; justify-self: end; padding: 4px 6px; border-radius: 7px; background: #f4efff; color: #795bce; font-size: 9px; font-weight: 900; }
 .pet-card-active { grid-column: 3; grid-row: 2; justify-self: end; color: #9a8dad; font-size: 7px; font-weight: 1000; letter-spacing: .4px; }
 .pet-card.active .pet-card-active { color: #7652d8; }
@@ -175,8 +181,6 @@ h1 { margin-bottom: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.45px
 .boost-icon { display: grid; place-items: center; width: 37px; height: 37px; grid-row: span 2; border-radius: 12px; background: #ffe3f0; font-size: 20px; }
 .boost-copy strong { color: #74506a; font-size: 11px; }
 .boost-copy p { margin: 3px 0 0; color: #a58d9e; font-size: 9px; font-weight: 700; line-height: 1.4; }
-.ad-boost-button { grid-column: 2; justify-self: start; margin-top: 4px; padding: 7px 10px; border: 0; border-radius: 9px; background: #f06ca4; color: white; font-size: 9px; font-weight: 900; cursor: pointer; }
-.ad-boost-button:hover { background: #dc568e; }
 .achievement-card { padding: 17px 18px; }
 .achievement-list { display: grid; gap: 8px; margin-top: 13px; }
 .achievement-item { display: flex; align-items: center; gap: 9px; padding: 9px; border-radius: 12px; background: #fbf9fe; }
@@ -195,6 +199,7 @@ h1 { margin-bottom: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.45px
 .toast { padding: 12px 15px; border: 1px solid #ebe3fb; border-radius: 13px; background: white; color: #594c74; box-shadow: 0 8px 30px #38215a20; font-size: 12px; font-weight: 900; animation: toast-in .25s ease-out; }
 .toast.achievement-toast { border-color: #ffe6a2; background: #fffaf0; }
 .float-coin { position: absolute; z-index: 5; color: #8a5aeb; font-size: 18px; font-weight: 900; pointer-events: none; animation: float-up .8s ease-out forwards; }
+.click-particle { position: absolute; z-index: 4; font-size: 19px; pointer-events: none; animation: particle-burst .65s ease-out forwards; }
 .hatch-overlay { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(43, 30, 68, .56); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
 .hatch-overlay.visible { opacity: 1; visibility: visible; }
 .hatch-modal { width: min(350px, 100%); padding: 27px 22px; border-radius: 24px; background: white; text-align: center; box-shadow: 0 20px 70px #21143544; }
@@ -218,6 +223,9 @@ h1 { margin-bottom: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.45px
 .pet-detail-rarity.lendario { background: #fff3cf; color: #bb8616; }
 .pet-detail-rarity.mitico { background: #ffe7f3; color: #d74691; }
 .pet-detail-rarity.divino { background: #e8f1ff; color: #4678c4; }
+.pet-detail-rarity.celestial { background: #e3fbff; color: #328ba0; }
+.pet-detail-rarity.cosmico { background: #e9e6ff; color: #6655bb; }
+.pet-detail-rarity.supremo { background: #ffe5dc; color: #c65b39; }
 .pet-detail-description { min-height: 42px; margin: 13px 0 17px; color: #857b98; font-size: 12px; font-weight: 700; line-height: 1.55; }
 .pet-detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 17px; }
 .pet-detail-stats > div { display: grid; gap: 5px; padding: 11px 8px; border: 1px solid #f0ebf7; border-radius: 12px; background: #fff; }
@@ -274,6 +282,8 @@ button.mode-choice:hover { transform: translateY(-2px); border-color: #cdbdf4; b
 
 @keyframes sparkle { 0%, 100% { transform: scale(.78) rotate(0); opacity: .45; } 50% { transform: scale(1.17) rotate(18deg); opacity: 1; } }
 @keyframes float-up { from { transform: translate(-50%, 0) scale(.8); opacity: 1; } to { transform: translate(-50%, -75px) scale(1.15); opacity: 0; } }
+@keyframes particle-burst { from { transform: translate(-50%, -50%) scale(.55) rotate(0); opacity: 1; } to { transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) scale(1.25) rotate(35deg); opacity: 0; } }
+@keyframes boost-glow { from { transform: scale(.98); filter: saturate(1); } to { transform: scale(1.08); filter: saturate(1.4); } }
 @keyframes toast-in { from { transform: translateY(-7px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes egg-wobble { from { transform: rotate(-10deg) scale(1); } to { transform: rotate(10deg) scale(1.06); } }
 @keyframes reveal-pop { 0% { transform: scale(.5); opacity: .3; } 75% { transform: scale(1.22); } 100% { transform: scale(1); opacity: 1; } }

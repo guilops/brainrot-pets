@@ -61,6 +61,7 @@
 
         <div class="click-zone">
           <div class="click-hint">TOQUE NO PET PRA GANHAR MOEDAS!</div>
+          <div class="combo-indicator" id="combo-indicator" aria-live="polite">⚡ x1 · 0/5 taps</div>
           <button class="pet-button" id="click-button" type="button" aria-label="Clique para ganhar braincoins">
             <span class="pet-glow"></span>
             <span class="pet-character" id="main-pet" aria-hidden="true">🐸</span>
@@ -80,7 +81,7 @@
           <div class="egg-copy">
             <p class="eyebrow">SURPRESA, SURPRESA!</p>
             <h2 id="egg-title">Ovo misterioso <span aria-hidden="true">🥚</span></h2>
-            <p>Ovos acessíveis, muita variedade e 85% de chance de vir um pet novo!</p>
+            <p>Junte moedas para chocar ovos: 65% de chance de vir um pet novo!</p>
           </div>
           <button class="hatch-button" id="hatch-button" type="button">
             <span class="egg-emoji" aria-hidden="true">🥚</span>
@@ -117,15 +118,13 @@
             <div><p class="eyebrow">FICAR RICO NO AUTOMÁTICO</p><h2 id="shop-title">Loja de upgrades</h2></div>
             <span class="shop-bag" aria-hidden="true">🛍️</span>
           </div>
-          <p class="shop-hint">Upgrades acumulam e seus efeitos se combinam!</p>
+          <p class="shop-hint">Melhorias ficam mais fortes e mais caras. Ative boosts para combos de clique!</p>
           <div class="upgrade-list" id="upgrade-list"></div>
         </section>
 
         <section class="boost-card">
-          <div class="boost-icon" aria-hidden="true">🎬</div>
-          <div class="boost-copy"><strong>Vídeo recompensado</strong><p>O arquivo enviado não inclui o código de vídeo para ativar o boost.</p></div>
-          <!-- Integre aqui o código de vídeo recompensado do provedor; o sw.js não configura esse formato. -->
-          <button id="ad-boost-button" class="ad-boost-button" type="button">Ver integração necessária <span aria-hidden="true">⚡</span></button>
+          <div class="boost-icon" aria-hidden="true">⚡</div>
+          <div class="boost-copy"><strong>Combos de clique</strong><p>Toque 5 vezes seguidas para x2, ou 12 vezes para x3. Os boosts da loja se combinam com o combo!</p></div>
         </section>
 
         <section class="achievement-card" aria-labelledby="achievement-title">
