@@ -1,9 +1,7 @@
 "use strict";
 
-const SAVE_KEY = "brainrotPetsSaveV1";
-const EGG_COST = 35;
-const MAX_OFFLINE_SECONDS = 4 * 60 * 60;
-const EGG_COST_GROWTH = 1.075;
+const EGG_COST = 120;
+const EGG_COST_GROWTH = 1.16;
 const NEW_PET_CHANCE = 0.65;
 const COMBO_WINDOW_MS = 1800;
 
@@ -107,29 +105,43 @@ const pets = [
   { name: "Ovo de Outra Dimensão", emoji: "🥚", rarity: "Supremo", cps: 4020, weight: 0.35, description: "Veio de tão longe que até o mistério rende braincoins." },
   { name: "Hamster Cósmico Infinito", emoji: "🐹", rarity: "Supremo", cps: 4120, weight: 0.35, description: "Corre numa rodinha que gira todas as galáxias." },
   { name: "Brainrot Supremo", emoji: "🧠", rarity: "Supremo", cps: 4220, weight: 0.35, description: "A essência definitiva do caos fofo e da renda passiva." },
-  { name: "Lenda do Clique", emoji: "👆", rarity: "Supremo", cps: 4320, weight: 0.35, description: "A centésima lenda: cada toque seu virou uma história." }
+  { name: "Lenda do Clique", emoji: "👆", rarity: "Supremo", cps: 4320, weight: 0.35, description: "A centésima lenda: cada toque seu virou uma história." },
+  ...[
+    ["Gato de Óculos", "🐱", "Um felino estudioso que acompanha cada clique."], ["Cachorro Skateiro", "🐶", "Manobra radical, coleção lendária."], ["Panda Astronauta", "🐼", "Explora planetas em busca de ovos raros."], ["Pato Detetive", "🦆", "Resolve mistérios e encontra tesouros."], ["Coelho Ninja", "🐰", "Rápido no salto e mais rápido no tap."],
+    ["Capivara de Boné", "🦫", "A mais tranquila de todas as dimensões."], ["Dragão de Chocolate", "🐉", "Cospe calda doce e muita fofura."], ["Polvo Mágico", "🐙", "Seus tentáculos fazem truques incríveis."], ["Raposa Lunar", "🦊", "Passeia pela lua em noites estreladas."], ["Pinguim DJ", "🐧", "Seu remix faz até o gelo dançar."],
+    ["Hamster Pirata", "🐹", "Navega atrás do maior tesouro do mar."], ["Tartaruga Cósmica", "🐢", "Carrega uma galáxia inteira no casco."], ["Abelha de Cristal", "🐝", "Brilha enquanto visita flores espaciais."], ["Sapo Mago", "🐸", "Transforma cada clique em uma surpresa."], ["Ganso de Ouro", "🪿", "Protege seu ninho com muita atitude."],
+    ["Unicórnio Gelado", "🦄", "Deixa um arco-íris congelado no caminho."], ["Tigre de Lava", "🐯", "Corre por vulcões sem derreter as patas."], ["Coruja Cyber", "🦉", "Enxerga segredos através das telas."], ["Lhama Espacial", "🦙", "Cospe estrelas e viaja sem parar."], ["Jacaré Surfista", "🐊", "Pega ondas gigantes no espaço."],
+    ["Corgi de Armadura", "🐕", "Pequeno guardião de grandes tesouros."], ["Baleia de Néon", "🐳", "Canta iluminando oceanos profundos."], ["Morcego Vampiro Doce", "🦇", "Prefere suco de frutas a sustos."], ["Macaco Robótico", "🐵", "Combina bananas com tecnologia avançada."], ["Piranha Dançarina", "🐟", "Nada no ritmo e nunca perde a festa."],
+    ["Porquinho Cofre", "🐷", "Guarda os maiores segredos da coleção."], ["Gato Chef", "😺", "Prepara lanches especiais para a turma."], ["Cavalo-marinho Rei", "🐴", "Comanda um reino cheio de corais."], ["Esquilo Relâmpago", "🐿️", "Guarda castanhas na velocidade da luz."], ["Dinossauro Fofo", "🦖", "Um T-Rex pequenino e muito amigável."],
+    ["Foca Mágica", "🦭", "Faz malabarismos com pérolas brilhantes."], ["Caracol Ninja", "🐌", "Vai devagar, mas sempre chega ao prêmio."], ["Lobo Arco-íris", "🐺", "Uiva para estrelas de todas as cores."], ["Panda de Ouro", "🐼", "Um tesouro raro que adora bambu."], ["Robô Pipoca", "🤖", "Estoura uma surpresa a cada aventura."],
+    ["Dragão de Pijama", "🐲", "Dorme sobre ovos e sonha com aventuras."], ["Girafa Estelar", "🦒", "Alcança constelações com seu longo pescoço."], ["Cacto Musical", "🌵", "Toca melodias sem espetar ninguém."], ["Leão de Diamante", "🦁", "O majestoso guardião da coleção."], ["Fênix de Neon", "🔥", "Renasce brilhando em cores incríveis."]
+  ].map(([name, emoji, description], index) => ({ name, emoji, rarity: "Lendário", cps: 0, weight: 0.45, description, unlockAt: 25000 + index * 700 })),
+  { name: "Luiz Felipe Secreto", emoji: "👦🏻👓", rarity: "Secreto", cps: 0, clickBonus: 15, weight: 0.08, unlockAt: 100000, description: "Um menino especial de 8 anos, de óculos: o personagem secreto que marca o fim do jogo!" }
 ];
 
 for (const [index, pet] of pets.entries()) {
   pet.unlockAt = index === 0 ? 0 : Math.round(10 * index ** 1.8);
+  pet.clickBonus = Math.max(0, Math.floor(index / 10));
 }
+pets[pets.length - 1].unlockAt = 100000;
+pets[pets.length - 1].unlockAt = 100000;
 
 const upgrades = [
-  { id: "glove", name: "Luva Turbo", emoji: "🧤", description: "+1 moeda por clique", baseCost: 15, clickBonus: 1, cpsBonus: 0 },
-  { id: "auto", name: "Auto-Clicker", emoji: "🤖", description: "+0,5 moeda por segundo", baseCost: 35, clickBonus: 0, cpsBonus: 0.5 },
-  { id: "coffee", name: "Super Café", emoji: "☕", description: "+2 moedas por clique", baseCost: 55, clickBonus: 2, cpsBonus: 0 },
-  { id: "pet-snack", name: "Lanchinho Pet", emoji: "🦴", description: "+0,8 moeda/s por pet", baseCost: 45, cpsPerPet: 0.8 },
-  { id: "gold-glove", name: "Luva Dourada", emoji: "🥊", description: "+5 moedas por clique", baseCost: 110, clickBonus: 5, cpsBonus: 0 },
+  { id: "glove", name: "Luva Turbo", emoji: "🧤", description: "+1 moeda por clique", baseCost: 50, clickBonus: 1, cpsBonus: 0 },
+  { id: "auto", name: "Auto-Clicker", emoji: "🤖", description: "Clique manual vale +2 moedas", baseCost: 500, clickBonus: 2, cpsBonus: 0 },
+  { id: "coffee", name: "Super Café", emoji: "☕", description: "+2 moedas por clique", baseCost: 180, clickBonus: 2, cpsBonus: 0 },
+  { id: "pet-snack", name: "Lanchinho Pet", emoji: "🦴", description: "+1 moeda por clique", baseCost: 650, clickBonus: 1 },
+  { id: "gold-glove", name: "Luva Dourada", emoji: "🥊", description: "+5 moedas por clique", baseCost: 700, clickBonus: 5, cpsBonus: 0 },
   { id: "egg-coupon", name: "Cupom de Ovo", emoji: "🎟️", description: "Ovos 8% mais baratos", baseCost: 75, eggDiscount: 0.08 },
-  { id: "drum", name: "Bateria Automática", emoji: "🥁", description: "+2 moedas por segundo", baseCost: 95, clickBonus: 0, cpsBonus: 2 },
-  { id: "clicker-mouse", name: "Mouse Gamer", emoji: "🖱️", description: "+4 moedas por clique", baseCost: 160, clickBonus: 4, cpsBonus: 0 },
-  { id: "pet-hotel", name: "Hotel dos Pets", emoji: "🏨", description: "+2 moedas/s por pet", baseCost: 180, cpsPerPet: 2 },
+  { id: "drum", name: "Bateria Automática", emoji: "🥁", description: "+3 moedas por clique", baseCost: 1200, clickBonus: 3, cpsBonus: 0 },
+  { id: "clicker-mouse", name: "Mouse Gamer", emoji: "🖱️", description: "+4 moedas por clique", baseCost: 1000, clickBonus: 4, cpsBonus: 0 },
+  { id: "pet-hotel", name: "Hotel dos Pets", emoji: "🏨", description: "+5 moedas por clique", baseCost: 2400, clickBonus: 5 },
   { id: "discount-machine", name: "Máquina de Descontos", emoji: "🏷️", description: "Ovos 12% mais baratos", baseCost: 220, eggDiscount: 0.12 },
   { id: "energy-drink", name: "Energético Galáctico", emoji: "🥤", description: "Multiplica sua força de clique por 1,5", baseCost: 280, clickMultiplier: 1.5 },
-  { id: "coin-drone", name: "Drone de Moedas", emoji: "🚁", description: "+8 moedas por segundo", baseCost: 340, clickBonus: 0, cpsBonus: 8 },
-  { id: "golden-carrot", name: "Cenoura Dourada", emoji: "🥕", description: "+4 moedas/s por pet", baseCost: 420, cpsPerPet: 4 },
+  { id: "coin-drone", name: "Drone de Moedas", emoji: "🚁", description: "+10 moedas por clique", baseCost: 5000, clickBonus: 10, cpsBonus: 0 },
+  { id: "golden-carrot", name: "Cenoura Dourada", emoji: "🥕", description: "+15 moedas por clique", baseCost: 8000, clickBonus: 15 },
   { id: "mega-click", name: "Mega Tap", emoji: "💥", description: "+15 moedas por clique", baseCost: 600, clickBonus: 15, cpsBonus: 0 },
-  { id: "time-machine", name: "Máquina do Tempo", emoji: "⏰", description: "+25 moedas por segundo", baseCost: 800, clickBonus: 0, cpsBonus: 25 },
+  { id: "time-machine", name: "Máquina do Tempo", emoji: "⏰", description: "+30 moedas por clique", baseCost: 15000, clickBonus: 30, cpsBonus: 0 },
   { id: "diamond-glove", name: "Luva de Diamante", emoji: "💎", description: "Multiplica sua força de clique por 2", baseCost: 1200, clickMultiplier: 2, cpsBonus: 0 },
   { id: "double-boost", name: "Turbo x2", emoji: "⚡", description: "Cada clique vale x2 por 15 segundos", baseCost: 90, temporaryMultiplier: 2, durationSeconds: 15 },
   { id: "triple-boost", name: "Caos x3", emoji: "💥", description: "Cada clique vale x3 por 10 segundos", baseCost: 225, temporaryMultiplier: 3, durationSeconds: 10 }
@@ -215,38 +227,7 @@ const ui = {
 ui.comboIndicator = document.getElementById("combo-indicator");
 
 function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (!saved || typeof saved !== "object") return defaultState();
-    const clean = defaultState();
-    clean.coins = finiteNonNegative(saved.coins);
-    clean.totalClicks = finiteNonNegative(saved.totalClicks);
-    clean.clickPower = Math.max(1, finiteNonNegative(saved.clickPower));
-    clean.upgrades = { ...clean.upgrades, ...(saved.upgrades || {}) };
-    for (const upgrade of upgrades) {
-      clean.upgrades[upgrade.id] = Math.floor(finiteNonNegative(clean.upgrades[upgrade.id]));
-    }
-    for (const upgrade of upgrades.filter((item) => item.temporaryMultiplier)) {
-      clean.boostPurchases[upgrade.id] = Math.floor(finiteNonNegative(saved.boostPurchases && saved.boostPurchases[upgrade.id]));
-      clean.activeBoosts[upgrade.id] = finiteNonNegative(saved.activeBoosts && saved.activeBoosts[upgrade.id]);
-    }
-    if (saved.pets && typeof saved.pets === "object") {
-      for (const pet of pets) clean.pets[pet.name] = Math.floor(finiteNonNegative(saved.pets[pet.name]));
-    }
-    clean.selectedPet = pets.some((pet) => pet.name === saved.selectedPet && clean.pets[pet.name] > 0)
-      ? saved.selectedPet
-      : null;
-    clean.eggsHatched = Math.floor(finiteNonNegative(saved.eggsHatched));
-    clean.totalCoinsEarned = finiteNonNegative(saved.totalCoinsEarned);
-    clean.unlockedAchievements = Array.isArray(saved.unlockedAchievements)
-      ? saved.unlockedAchievements.filter((id) => achievements.some((item) => item.id === id))
-      : [];
-    clean.savedAt = finiteNonNegative(saved.savedAt) || Date.now();
-    return clean;
-  } catch (error) {
-    console.error("Não foi possível carregar o progresso salvo.", error);
-    return defaultState();
-  }
+  return defaultState();
 }
 
 function finiteNonNegative(value) {
@@ -255,32 +236,20 @@ function finiteNonNegative(value) {
 }
 
 function saveState() {
-  if (currentMode !== "normal") return;
-  state.savedAt = Date.now();
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    lastSaveTime = state.savedAt;
-  } catch (error) {
-    console.error("Não foi possível salvar o progresso do jogo.", error);
-    showToast("Não foi possível salvar. Verifique o espaço do navegador.");
-  }
+  // O progresso existe apenas durante esta visita e sempre recomeça do zero.
 }
 
 function getCps() {
-  const petIncome = pets.reduce((sum, pet) => sum + (state.pets[pet.name] || 0) * pet.cps, 0);
-  const upgradeIncome = upgrades.reduce((sum, upgrade) => {
-    if (upgrade.temporaryMultiplier) return sum;
-    const level = state.upgrades[upgrade.id];
-    return sum + level * (upgrade.cpsBonus || 0) + level * (upgrade.cpsPerPet || 0) * getPetCount();
-  }, 0);
-  return petIncome + upgradeIncome;
+  return 0;
 }
 
 function getClickPower() {
-  return upgrades.reduce(
+  const upgradePower = upgrades.reduce(
     (power, upgrade) => power * Math.pow(upgrade.clickMultiplier || 1, state.upgrades[upgrade.id]),
     state.clickPower
   );
+  const activePet = pets.find((pet) => pet.name === state.selectedPet);
+  return upgradePower + (activePet ? activePet.clickBonus || 0 : 0);
 }
 
 function getActiveBoostMultiplier(now = Date.now()) {
@@ -480,7 +449,7 @@ function renderCollection() {
     card.dataset.petName = pet.name;
     card.disabled = currentMode === "finished" || currentMode === "menu" ||
       (currentMode === "timed" && timedRun && Date.now() >= timedRun.deadline);
-    card.setAttribute("aria-label", `${pet.name}, ${pet.rarity}, ${formatNumber(pet.cps)} moedas por segundo${active ? ", pet ativo" : ""}. Ver detalhes`);
+    card.setAttribute("aria-label", `${pet.name}, ${pet.rarity}, mais ${formatNumber(pet.clickBonus || 0)} moedas por clique${active ? ", pet ativo" : ""}. Ver detalhes`);
     const emoji = document.createElement("span");
     emoji.className = "pet-card-emoji";
     emoji.setAttribute("aria-hidden", "true");
@@ -492,7 +461,7 @@ function renderCollection() {
     name.textContent = pet.name;
     const rarity = document.createElement("div");
     rarity.className = `pet-card-rarity ${getRarityClass(pet)}`;
-    rarity.textContent = `${pet.rarity} · +${formatNumber(pet.cps)}/s`;
+    rarity.textContent = `${pet.rarity} · +${formatNumber(pet.clickBonus || 0)} por clique`;
     const countBadge = document.createElement("span");
     countBadge.className = "pet-card-count";
     countBadge.textContent = `×${state.pets[pet.name]}`;
@@ -589,7 +558,7 @@ function openPetDetails(petName) {
   ui.petDetailRarity.textContent = pet.rarity;
   ui.petDetailRarity.className = `pet-detail-rarity ${getRarityClass(pet)}`;
   ui.petDetailDescription.textContent = pet.description;
-  ui.petDetailCps.textContent = `+${formatNumber(pet.cps)} moedas/s`;
+  ui.petDetailCps.textContent = `+${formatNumber(pet.clickBonus || 0)} por clique`;
   ui.petDetailCount.textContent = `×${state.pets[pet.name]}`;
   ui.petDetailChance.textContent = `${formatNumber(getPetDropChance(pet) * 100)}%`;
   const active = state.selectedPet === pet.name;
@@ -751,10 +720,16 @@ function hatchPet() {
     if (!state.selectedPet) state.selectedPet = pet.name;
     ui.hatchEgg.textContent = pet.emoji;
     ui.hatchEgg.classList.add("revealed");
-    ui.hatchResult.textContent = `${pet.name}! (${pet.rarity}) +${formatNumber(pet.cps)} moedas/s`;
+    ui.hatchResult.textContent = `${pet.name}! (${pet.rarity}) +${formatNumber(pet.clickBonus || 0)} moedas por clique`;
     ui.hatchModal.classList.add("show-result");
     playTone(["Lendário", "Mítico", "Divino"].includes(pet.rarity) ? 880 : 660, 0.2, "sine");
-    showToast(`${pet.emoji} Você chocou ${pet.name}!`);
+    if (pet.name === "Luiz Felipe Secreto") {
+      ui.hatchResult.textContent = "🎉 PARABÉNS! Você encontrou Luiz Felipe Secreto, o personagem final do jogo! 🎉";
+      showToast("🎉 PARABÉNS! Você encontrou o Luiz Felipe Secreto! Fim de jogo! 🎉", true);
+      window.alert("🎉 PARABÉNS! Você encontrou Luiz Felipe Secreto, o personagem secreto mais raro e o fim do jogo! 🎉");
+    } else {
+      showToast(`${pet.emoji} Você chocou ${pet.name}!`);
+    }
     checkAchievements();
     saveState();
     render();
@@ -874,7 +849,7 @@ function finishTimedRun() {
     { emoji: "🥚", label: "Ovos chocados", value: formatNumber(state.eggsHatched) },
     { emoji: "🐾", label: "Pets únicos", value: `${uniquePets}/${pets.length}` },
     { emoji: "🛍️", label: "Upgrades comprados", value: formatNumber(upgradesBought) },
-    { emoji: "⚡", label: "Renda final", value: `${formatNumber(getCps())}/s` }
+    { emoji: "⚡", label: "Bônus por clique", value: `+${formatNumber(getClickPower())}` }
   ];
   ui.runSummary.replaceChildren();
   for (const result of results) {
@@ -989,14 +964,7 @@ function registerMonetagServiceWorker() {
 }
 
 function applyOfflineEarnings() {
-  const now = Date.now();
-  const elapsedSeconds = Math.min(Math.max((now - state.savedAt) / 1000, 0), MAX_OFFLINE_SECONDS);
-  const earnings = getCps() * elapsedSeconds;
-  if (earnings >= 1) {
-    state.coins += earnings;
-    state.totalCoinsEarned += earnings;
-    showToast(`🌙 Enquanto você estava fora, ganhou ${formatNumber(earnings)} braincoins!`);
-  }
+  // Nenhuma moeda é concedida pelo tempo fora do jogo.
 }
 
 document.getElementById("normal-mode-button").addEventListener("click", startNormalMode);
@@ -1034,28 +1002,9 @@ render();
 registerMonetagServiceWorker();
 ui.modeDialog.showModal();
 
-window.setInterval(() => {
-  if (!canPlay()) return;
-  const cps = getCps();
-  if (cps > 0) {
-    state.coins += cps;
-    state.totalCoinsEarned += cps;
-    checkAchievements();
-    render();
-  }
-}, 1000);
-
 window.setInterval(updateTimedRun, 200);
 window.setInterval(() => {
   renderBoostTimers();
   renderCombo();
 }, 1000);
 
-window.setInterval(() => {
-  if (currentMode === "normal" && Date.now() - lastSaveTime >= 5000) saveState();
-}, 5000);
-
-window.addEventListener("beforeunload", saveState);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") saveState();
-});
