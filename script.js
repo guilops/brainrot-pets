@@ -124,7 +124,6 @@ for (const [index, pet] of pets.entries()) {
   pet.clickBonus = Math.max(0, Math.floor(index / 10));
 }
 pets[pets.length - 1].unlockAt = 100000;
-pets[pets.length - 1].unlockAt = 100000;
 
 const upgrades = [
   { id: "glove", name: "Luva Turbo", emoji: "🧤", description: "+1 moeda por clique", baseCost: 50, clickBonus: 1, cpsBonus: 0 },
@@ -175,7 +174,6 @@ let audioContext;
 let hatchInProgress = false;
 let comboCount = 0;
 let lastClickAt = 0;
-let lastSaveTime = Date.now();
 let currentMode = "menu";
 let timedRun = null;
 let timedRunTimer = null;
@@ -792,7 +790,6 @@ function startNormalMode() {
   timedRun = null;
   timeExpiredPending = false;
   state = loadState();
-  lastSaveTime = Date.now();
   applyOfflineEarnings();
   render();
   ui.modeDialog.close();
