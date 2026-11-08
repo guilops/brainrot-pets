@@ -116,7 +116,7 @@ const pets = [
     ["Foca Mágica", "🦭", "Faz malabarismos com pérolas brilhantes."], ["Caracol Ninja", "🐌", "Vai devagar, mas sempre chega ao prêmio."], ["Lobo Arco-íris", "🐺", "Uiva para estrelas de todas as cores."], ["Panda de Ouro", "🐼", "Um tesouro raro que adora bambu."], ["Robô Pipoca", "🤖", "Estoura uma surpresa a cada aventura."],
     ["Dragão de Pijama", "🐲", "Dorme sobre ovos e sonha com aventuras."], ["Girafa Estelar", "🦒", "Alcança constelações com seu longo pescoço."], ["Cacto Musical", "🌵", "Toca melodias sem espetar ninguém."], ["Leão de Diamante", "🦁", "O majestoso guardião da coleção."], ["Fênix de Neon", "🔥", "Renasce brilhando em cores incríveis."]
   ].map(([name, emoji, description], index) => ({ name, emoji, rarity: "Lendário", cps: 0, weight: 0.45, description, unlockAt: 25000 + index * 700 })),
-  { name: "Luiz Felipe Secreto", emoji: "👦🏻👓", rarity: "Secreto", cps: 0, clickBonus: 15, weight: 0.08, unlockAt: 100000, description: "Um menino especial de 8 anos, de óculos: o personagem secreto que marca o fim do jogo!" }
+  { name: "Cometa L.F.", emoji: "☄️", rarity: "Secreto", cps: 0, clickBonus: 0, weight: 0.01, unlockAt: 100000, description: "Um cometa raríssimo com as iniciais de uma pequena lenda. Dizem que só aparece para quem nunca desiste de clicar." }
 ];
 
 for (const [index, pet] of pets.entries()) {
@@ -721,10 +721,9 @@ function hatchPet() {
     ui.hatchResult.textContent = `${pet.name}! (${pet.rarity}) +${formatNumber(pet.clickBonus || 0)} moedas por clique`;
     ui.hatchModal.classList.add("show-result");
     playTone(["Lendário", "Mítico", "Divino"].includes(pet.rarity) ? 880 : 660, 0.2, "sine");
-    if (pet.name === "Luiz Felipe Secreto") {
-      ui.hatchResult.textContent = "🎉 PARABÉNS! Você encontrou Luiz Felipe Secreto, o personagem final do jogo! 🎉";
-      showToast("🎉 PARABÉNS! Você encontrou o Luiz Felipe Secreto! Fim de jogo! 🎉", true);
-      window.alert("🎉 PARABÉNS! Você encontrou Luiz Felipe Secreto, o personagem secreto mais raro e o fim do jogo! 🎉");
+    if (pet.name === "Cometa L.F.") {
+      ui.hatchResult.textContent = "☄️ COMETA L.F.! Você encontrou o segredo mais raro da coleção!";
+      showToast("☄️ Incrível! Você encontrou o Cometa L.F., o pet secreto mais raro!", true);
     } else {
       showToast(`${pet.emoji} Você chocou ${pet.name}!`);
     }
@@ -886,7 +885,8 @@ function updateTimedRun() {
 }
 
 function getTimedShareMessage() {
-  return `🏁 Minha corrida no Brainrot Pets (${formatDuration(timedRun.durationSeconds)})! Fiz ${formatNumber(state.totalClicks)} cliques, juntei ${formatNumber(state.totalCoinsEarned)} moedas, choquei ${state.eggsHatched} ovos e coletei ${pets.filter((pet) => state.pets[pet.name] > 0).length} pets únicos! Você consegue superar? ${window.location.href}`;
+  const secretFound = state.pets["Cometa L.F."] > 0;
+  return `🏁 Minha corrida no Brainrot Pets (${formatDuration(timedRun.durationSeconds)})! Fiz ${formatNumber(state.totalClicks)} cliques, juntei ${formatNumber(state.totalCoinsEarned)} moedas e coletei ${pets.filter((pet) => state.pets[pet.name] > 0).length} pets únicos${secretFound ? ", incluindo o raríssimo Cometa L.F. ☄️" : ". Ainda estou caçando o Cometa L.F. ☄️"} Você consegue superar? ${window.location.href}`;
 }
 
 function playTone(frequency, duration, waveform, volume = 0.07) {
@@ -912,7 +912,8 @@ function playTone(frequency, duration, waveform, volume = 0.07) {
 
 async function shareRecord() {
   const best = formatNumber(Math.floor(state.coins));
-  const message = `Já subi de nível no Brainrot Pets! 🧠🐸 Tenho ${best} braincoins e ${getPetCount()} pets. Consegue me vencer? ${window.location.href}`;
+  const secretFound = state.pets["Cometa L.F."] > 0;
+  const message = `Joguei Brainrot Pets! 🧠 Tenho ${best} braincoins, ${getPetCount()} pets e ${secretFound ? "encontrei o raríssimo Cometa L.F.! ☄️" : "ainda estou caçando o Cometa L.F. secreto ☄️"} Consegue superar meu recorde? ${window.location.href}`;
   await shareMessage(message, "Meu recorde no Brainrot Pets");
 }
 
