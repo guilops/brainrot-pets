@@ -150,7 +150,7 @@ const achievements = [
   { id: "first-click", name: "Primeiro tap!", description: "Faça seu primeiro clique", emoji: "👆", requirement: (s) => s.totalClicks >= 1 },
   { id: "click-100", name: "Dedinhos turbo", description: "Chegue a 100 cliques", emoji: "⚡", requirement: (s) => s.totalClicks >= 100 },
   { id: "coins-500", name: "Chuva de moedas", description: "Junte 500 braincoins", emoji: "🤑", requirement: (s) => s.coins >= 500 },
-  { id: "first-pet", name: "Amigo novo", description: "Choque seu primeiro ovo", emoji: "🐣", requirement: (s) => Object.values(s.pets).reduce((sum, count) => sum + count, 0) >= 1 },
+  { id: "first-pet", name: "Amigo novo", description: "Choque seu primeiro ovo", emoji: "🐣", requirement: (s) => s.eggsHatched >= 1 },
   { id: "pet-collector", name: "Turma completa", description: "Colecione 5 pets", emoji: "🏆", requirement: (s) => Object.values(s.pets).reduce((sum, count) => sum + count, 0) >= 5 }
 ];
 
@@ -161,8 +161,8 @@ const defaultState = () => ({
   upgrades: Object.fromEntries(upgrades.map((upgrade) => [upgrade.id, 0])),
   boostPurchases: Object.fromEntries(upgrades.filter((upgrade) => upgrade.temporaryMultiplier).map((upgrade) => [upgrade.id, 0])),
   activeBoosts: Object.fromEntries(upgrades.filter((upgrade) => upgrade.temporaryMultiplier).map((upgrade) => [upgrade.id, 0])),
-  pets: {},
-  selectedPet: null,
+  pets: { "Sapo Meme": 1 },
+  selectedPet: "Sapo Meme",
   eggsHatched: 0,
   totalCoinsEarned: 0,
   unlockedAchievements: [],
