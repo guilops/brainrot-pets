@@ -5,6 +5,7 @@ const EGG_COST_GROWTH = 1.16;
 const NEW_PET_CHANCE = 0.65;
 const COMBO_WINDOW_MS = 1800;
 const TIMED_RUN_DURATIONS = [60, 600, 1800, 3600];
+const SAVE_KEY = "petverso-save-v1";
 
 const pets = [
   { name: "Sapo Meme", emoji: "🐸", rarity: "Comum", cps: 0.5, weight: 12, unlockAt: 0, description: "O rei dos pulinhos e dos memes. Começou humilde, mas nunca para de render moedas." },
@@ -117,12 +118,36 @@ const pets = [
     ["Foca Mágica", "🦭", "Faz malabarismos com pérolas brilhantes."], ["Caracol Ninja", "🐌", "Vai devagar, mas sempre chega ao prêmio."], ["Lobo Arco-íris", "🐺", "Uiva para estrelas de todas as cores."], ["Panda de Ouro", "🐼", "Um tesouro raro que adora bambu."], ["Robô Pipoca", "🤖", "Estoura uma surpresa a cada aventura."],
     ["Dragão de Pijama", "🐲", "Dorme sobre ovos e sonha com aventuras."], ["Girafa Estelar", "🦒", "Alcança constelações com seu longo pescoço."], ["Cacto Musical", "🌵", "Toca melodias sem espetar ninguém."], ["Leão de Diamante", "🦁", "O majestoso guardião da coleção."], ["Fênix de Neon", "🔥", "Renasce brilhando em cores incríveis."]
   ].map(([name, emoji, description], index) => ({ name, emoji, rarity: "Lendário", cps: 0, weight: 0.45, description, unlockAt: 25000 + index * 700 })),
+  ...[
+    { name: "Arara Aurora", emoji: "🦜", rarity: "Aurora", weight: 0.24, description: "Abre asas de luz e pinta o céu do Petverso." },
+    { name: "Gato Prisma", emoji: "🐈‍⬛", rarity: "Prisma", weight: 0.18, description: "Cada passo revela uma cor secreta e uma chuva de moedas." },
+    { name: "Dragão Abissal", emoji: "🐲", rarity: "Relíquia", weight: 0.13, description: "Veio de um oceano escondido entre as estrelas." },
+    { name: "Raposa das Estrelas", emoji: "🌟", rarity: "Aurora", weight: 0.22, description: "Desenha constelações sempre que salta pelo espaço." },
+    { name: "Tartaruga Nebular", emoji: "🐢", rarity: "Prisma", weight: 0.17, description: "Carrega uma nebulosa inteira em seu casco brilhante." },
+    { name: "Kraken Dourado", emoji: "🐙", rarity: "Relíquia", weight: 0.12, description: "Seus tentáculos puxam tesouros de galáxias distantes." },
+    { name: "Unicórnio de Cristal", emoji: "🦄", rarity: "Aurora", weight: 0.2, description: "Seu trote transforma poeira cósmica em cristais." },
+    { name: "Corgi Portal", emoji: "🐕‍🦺", rarity: "Prisma", weight: 0.15, description: "Abre portais para buscar petiscos em outros universos." },
+    { name: "Leão Guardião", emoji: "🦁", rarity: "Relíquia", weight: 0.11, description: "Protege os ovos mais raros com uma juba solar." },
+    { name: "Fênix Arco-íris", emoji: "🌈", rarity: "Aurora", weight: 0.18, description: "Renasce em sete cores e deixa brilho a cada clique." },
+    { name: "Coelho Lunar", emoji: "🐇", rarity: "Prisma", weight: 0.16, description: "Salta de cratera em cratera recolhendo estrelas." },
+    { name: "Guardião do Petverso", emoji: "🛡️", rarity: "Relíquia", weight: 0.08, description: "Uma relíquia viva que mantém todos os mundos conectados." }
+  ].map((pet) => ({ cps: 0, unlockAt: 0, ...pet })),
   { name: "Cometa L.F.", emoji: "☄️", rarity: "Secreto", cps: 0, clickBonus: 0, weight: 0.01, unlockAt: 100000, description: "Um cometa raríssimo com as iniciais de uma pequena lenda. Dizem que só aparece para quem nunca desiste de clicar." }
+];
+
+const clickEffects = [
+  { animation: "bounce", particles: ["✨", "⭐", "🪙", "💫"] },
+  { animation: "twist", particles: ["🌪️", "💨", "⭐", "🪙"] },
+  { animation: "squash", particles: ["💥", "🟡", "✨", "🪙"] },
+  { animation: "hop", particles: ["🐾", "🌟", "💫", "🪙"] },
+  { animation: "wiggle", particles: ["💖", "✨", "🎵", "🪙"] },
+  { animation: "spin", particles: ["🌈", "💎", "⭐", "🪙"] }
 ];
 
 for (const [index, pet] of pets.entries()) {
   pet.unlockAt = index === 0 ? 0 : Math.round(10 * index ** 1.8);
   pet.clickBonus = Math.max(0, Math.floor(index / 10));
+  pet.clickEffect = clickEffects[index % clickEffects.length];
 }
 pets[pets.length - 1].unlockAt = 100000;
 
@@ -144,7 +169,12 @@ const upgrades = [
   { id: "time-machine", name: "Máquina do Tempo", emoji: "⏰", description: "+30 moedas por clique", baseCost: 15000, clickBonus: 30, cpsBonus: 0 },
   { id: "diamond-glove", name: "Luva de Diamante", emoji: "💎", description: "Multiplica sua força de clique por 2", baseCost: 1200, clickMultiplier: 2, cpsBonus: 0 },
   { id: "double-boost", name: "Turbo x2", emoji: "⚡", description: "Cada clique vale x2 por 15 segundos", baseCost: 90, temporaryMultiplier: 2, durationSeconds: 15 },
-  { id: "triple-boost", name: "Caos x3", emoji: "💥", description: "Cada clique vale x3 por 10 segundos", baseCost: 225, temporaryMultiplier: 3, durationSeconds: 10 }
+  { id: "triple-boost", name: "Caos x3", emoji: "💥", description: "Cada clique vale x3 por 10 segundos", baseCost: 225, temporaryMultiplier: 3, durationSeconds: 10 },
+  { id: "nova-gauntlet", name: "Manopla Nova", emoji: "🌌", description: "Multiplica a força dos cliques por 2,5", baseCost: 18000, clickMultiplier: 2.5, special: true },
+  { id: "petverso-crown", name: "Coroa do Petverso", emoji: "👑", description: "+75 moedas em cada clique", baseCost: 28000, clickBonus: 75, special: true },
+  { id: "star-magnet", name: "Ímã de Estrelas", emoji: "🧲", description: "+180 moedas em cada clique", baseCost: 65000, clickBonus: 180, special: true },
+  { id: "comet-surge", name: "Rajada de Cometa", emoji: "☄️", description: "Cada clique vale x5 por 12 segundos", baseCost: 4500, temporaryMultiplier: 5, durationSeconds: 12, special: true },
+  { id: "galaxy-surge", name: "Explosão Galáctica", emoji: "💫", description: "Cada clique vale x8 por 8 segundos", baseCost: 14000, temporaryMultiplier: 8, durationSeconds: 8, special: true }
 ];
 
 const achievements = [
@@ -175,6 +205,7 @@ let audioContext;
 let hatchInProgress = false;
 let comboCount = 0;
 let lastClickAt = 0;
+let petClickAnimationTimer;
 let currentMode = "menu";
 let timedRun = null;
 let pendingFriendChallengeDuration = null;
@@ -227,7 +258,56 @@ const ui = {
 ui.comboIndicator = document.getElementById("combo-indicator");
 
 function loadState() {
-  return defaultState();
+  const freshState = defaultState();
+  try {
+    const savedState = JSON.parse(window.localStorage.getItem(SAVE_KEY) || "null");
+    if (!savedState || typeof savedState !== "object" || Array.isArray(savedState)) return freshState;
+
+    const savedPets = { ...freshState.pets };
+    if (savedState.pets && typeof savedState.pets === "object") {
+      for (const pet of pets) {
+        const count = Math.floor(finiteNonNegative(savedState.pets[pet.name]));
+        if (count > 0) savedPets[pet.name] = Math.max(savedPets[pet.name] || 0, count);
+      }
+    }
+
+    const savedUpgrades = Object.fromEntries(upgrades.map((upgrade) => [
+      upgrade.id,
+      Math.floor(finiteNonNegative(savedState.upgrades?.[upgrade.id]))
+    ]));
+    const savedBoostPurchases = Object.fromEntries(upgrades.filter((upgrade) => upgrade.temporaryMultiplier).map((upgrade) => [
+      upgrade.id,
+      Math.floor(finiteNonNegative(savedState.boostPurchases?.[upgrade.id]))
+    ]));
+    const savedBoosts = Object.fromEntries(upgrades.filter((upgrade) => upgrade.temporaryMultiplier).map((upgrade) => [
+      upgrade.id,
+      finiteNonNegative(savedState.activeBoosts?.[upgrade.id])
+    ]));
+    const selectedPet = pets.some((pet) => pet.name === savedState.selectedPet && savedPets[pet.name] > 0)
+      ? savedState.selectedPet
+      : "Sapo Meme";
+
+    return {
+      ...freshState,
+      coins: finiteNonNegative(savedState.coins),
+      totalClicks: Math.floor(finiteNonNegative(savedState.totalClicks)),
+      clickPower: Math.max(1, finiteNonNegative(savedState.clickPower)),
+      upgrades: savedUpgrades,
+      boostPurchases: savedBoostPurchases,
+      activeBoosts: savedBoosts,
+      pets: savedPets,
+      selectedPet,
+      eggsHatched: Math.floor(finiteNonNegative(savedState.eggsHatched)),
+      totalCoinsEarned: finiteNonNegative(savedState.totalCoinsEarned),
+      unlockedAchievements: Array.isArray(savedState.unlockedAchievements)
+        ? savedState.unlockedAchievements.filter((id) => achievements.some((achievement) => achievement.id === id))
+        : [],
+      savedAt: Date.now()
+    };
+  } catch (error) {
+    console.warn("Não foi possível carregar o progresso salvo.", error);
+    return freshState;
+  }
 }
 
 function finiteNonNegative(value) {
@@ -236,7 +316,13 @@ function finiteNonNegative(value) {
 }
 
 function saveState() {
-  // O progresso existe apenas durante esta visita e sempre recomeça do zero.
+  if (currentMode !== "normal") return;
+  try {
+    state.savedAt = Date.now();
+    window.localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn("Não foi possível salvar o progresso neste navegador.", error);
+  }
 }
 
 function getCps() {
@@ -378,7 +464,7 @@ function renderUpgrades() {
   for (const upgrade of upgrades) {
     const cost = getUpgradeCost(upgrade);
     const item = document.createElement("div");
-    item.className = "upgrade-item";
+    item.className = `upgrade-item${upgrade.special ? " special" : ""}`;
     const icon = document.createElement("span");
     icon.className = "upgrade-icon";
     icon.setAttribute("aria-hidden", "true");
@@ -541,9 +627,11 @@ function renderNextUnlock() {
 
 function renderActivePet() {
   const pet = pets.find((item) => item.name === state.selectedPet);
+  const petButton = ui.mainPet.parentElement;
   ui.mainPet.textContent = pet ? pet.emoji : "🐸";
   ui.activePetLabel.textContent = pet ? `${pet.name} · ${pet.rarity}` : "Pet inicial";
-  ui.mainPet.parentElement.setAttribute(
+  petButton.dataset.clickAnimation = pet?.clickEffect.animation || "bounce";
+  petButton.setAttribute(
     "aria-label",
     `Clique para ganhar braincoins com ${pet ? pet.name : "seu pet inicial"}`
   );
@@ -645,16 +733,21 @@ function handleClick(event) {
   const previousClicks = state.totalClicks;
   const clickMultiplier = getActiveBoostMultiplier(now) * getComboMultiplier();
   const clickReward = getClickPower() * clickMultiplier;
+  const activePet = pets.find((pet) => pet.name === state.selectedPet);
   state.coins += clickReward;
   state.totalCoinsEarned += clickReward;
   state.totalClicks += 1;
-  if (announcePetUnlock(previousClicks, state.totalClicks)) saveState();
+  announcePetUnlock(previousClicks, state.totalClicks);
   const button = event.currentTarget;
+  button.dataset.clickAnimation = activePet?.clickEffect.animation || "bounce";
+  button.classList.remove("is-clicked");
+  void button.offsetWidth;
   button.classList.add("is-clicked");
   button.classList.toggle("boosted", clickMultiplier > 1);
-  window.setTimeout(() => button.classList.remove("is-clicked"), 95);
+  window.clearTimeout(petClickAnimationTimer);
+  petClickAnimationTimer = window.setTimeout(() => button.classList.remove("is-clicked"), 520);
   createFloatingCoin(event, `+${formatNumber(clickReward)}${clickMultiplier > 1 ? ` · x${formatNumber(clickMultiplier)}` : ""}`);
-  createClickParticles(event);
+  createClickParticles(event, activePet?.clickEffect || clickEffects[0]);
   window.setTimeout(() => {
     if (lastClickAt !== now) return;
     comboCount = 0;
@@ -664,15 +757,16 @@ function handleClick(event) {
   playTone(380 + Math.random() * 160, 0.045, "triangle", 0.035);
   if (navigator.vibrate) navigator.vibrate(8);
   checkAchievements();
+  saveState();
   render();
 }
 
-function createClickParticles(event) {
+function createClickParticles(event, clickEffect) {
   const zone = document.querySelector(".click-zone");
   const zoneRect = zone.getBoundingClientRect();
   const x = event.clientX || zoneRect.left + zoneRect.width / 2;
   const y = event.clientY || zoneRect.top + zoneRect.height / 2;
-  for (const [index, emoji] of ["✨", "⭐", "🪙", "💫"].entries()) {
+  for (const [index, emoji] of clickEffect.particles.entries()) {
     const particle = document.createElement("span");
     particle.className = "click-particle";
     particle.setAttribute("aria-hidden", "true");
@@ -821,8 +915,9 @@ async function createFriendChallenge(durationSeconds) {
   if (!TIMED_RUN_DURATIONS.includes(durationSeconds)) return;
   const challengeUrl = new URL(window.location.href);
   challengeUrl.searchParams.set("desafio", String(durationSeconds));
-  const invite = `🏆 DESAFIO PETVERSO! Temos ${formatDuration(durationSeconds)} para juntar o máximo de moedas. Quem fizer mais vence! Aceite o desafio: ${challengeUrl.href}`;
-  await shareMessage(invite, "Desafio com amigos no Petverso", "📋 Convite copiado! Envie para seus amigos.");
+  challengeUrl.hash = "";
+  const invite = `🏆 DESAFIO PETVERSO! Temos ${formatDuration(durationSeconds)} para juntar o máximo de moedas. Quem fizer mais vence! Aceite o desafio:`;
+  await shareMessage(invite, "Desafio com amigos no Petverso", "📋 Convite copiado! Envie para seus amigos.", challengeUrl.href);
   startTimedRun(durationSeconds, { friendChallenge: true, challengeUrl: challengeUrl.href });
 }
 
@@ -912,8 +1007,7 @@ function updateTimedRun() {
 function getTimedShareMessage() {
   const secretFound = state.pets["Cometa L.F."] > 0;
   if (timedRun.friendChallenge) {
-    const challengeUrl = timedRun.challengeUrl || window.location.href;
-    return `🏆 Resultado do desafio Petverso (${formatDuration(timedRun.durationSeconds)}): fiz ${formatNumber(state.totalClicks)} cliques e juntei ${formatNumber(state.totalCoinsEarned)} moedas${secretFound ? ", além de encontrar o raríssimo Cometa L.F. ☄️" : ""}! Quem juntar mais moedas vence. Sua vez: ${challengeUrl}`;
+    return `🏆 Resultado do desafio Petverso (${formatDuration(timedRun.durationSeconds)}): fiz ${formatNumber(state.totalClicks)} cliques e juntei ${formatNumber(state.totalCoinsEarned)} moedas${secretFound ? ", além de encontrar o raríssimo Cometa L.F. ☄️" : ""}! Quem juntar mais moedas vence. Sua vez:`;
   }
   return `🏁 Minha corrida no Petverso (${formatDuration(timedRun.durationSeconds)})! Fiz ${formatNumber(state.totalClicks)} cliques, juntei ${formatNumber(state.totalCoinsEarned)} moedas e coletei ${pets.filter((pet) => state.pets[pet.name] > 0).length} pets únicos${secretFound ? ", incluindo o raríssimo Cometa L.F. ☄️" : ". Ainda estou caçando o Cometa L.F. ☄️"} Você consegue superar? ${window.location.href}`;
 }
@@ -950,23 +1044,28 @@ async function shareTimedRecord() {
   if (!timedRun || currentMode !== "finished") return;
   await shareMessage(
     getTimedShareMessage(),
-    timedRun.friendChallenge ? "Resultado do desafio Petverso" : "Minha corrida no Petverso"
+    timedRun.friendChallenge ? "Resultado do desafio Petverso" : "Minha corrida no Petverso",
+    undefined,
+    timedRun.friendChallenge ? timedRun.challengeUrl || window.location.href : null
   );
 }
 
-async function shareMessage(message, title, copiedNotice = "📋 Recorde copiado! Manda no grupo!") {
+async function shareMessage(message, title, copiedNotice = "📋 Recorde copiado! Manda no grupo!", shareUrl = null) {
   try {
     if (navigator.share) {
-      await navigator.share({ title, text: message });
+      const shareData = { title, text: message };
+      if (shareUrl) shareData.url = shareUrl;
+      await navigator.share(shareData);
       return;
     }
+    const copiedText = shareUrl ? `${message} ${shareUrl}` : message;
     if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(message);
+      await navigator.clipboard.writeText(copiedText);
       showToast(copiedNotice);
       return;
     }
     const textarea = document.createElement("textarea");
-    textarea.value = message;
+    textarea.value = copiedText;
     textarea.style.position = "fixed";
     textarea.style.opacity = "0";
     document.body.append(textarea);
@@ -978,6 +1077,20 @@ async function shareMessage(message, title, copiedNotice = "📋 Recorde copiado
   } catch (error) {
     if (error.name !== "AbortError") {
       console.error("Não foi possível compartilhar o recorde.", error);
+      if (shareUrl) {
+        const textarea = document.createElement("textarea");
+        textarea.value = `${message} ${shareUrl}`;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.append(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        textarea.remove();
+        if (copied) {
+          showToast(copiedNotice);
+          return;
+        }
+      }
       showToast("Não foi possível compartilhar agora.");
     }
   }
@@ -1050,6 +1163,7 @@ render();
 unregisterOldMonetagServiceWorker();
 setupIncomingFriendChallenge();
 ui.modeDialog.showModal();
+window.addEventListener("pagehide", saveState);
 
 window.setInterval(updateTimedRun, 200);
 window.setInterval(() => {
