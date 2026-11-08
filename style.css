@@ -193,7 +193,19 @@ h1 { margin-bottom: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.45px
 .achievement-status { color: #b2aabd; font-size: 8px; font-weight: 900; }
 .achievement-item.unlocked .achievement-status { color: #d19a1d; }
 .save-note { margin: 0; color: #aaa2b6; font-size: 9px; font-weight: 800; text-align: center; }
-.footer-note { padding: 0 0 24px; color: #a9a1b6; font-size: 10px; font-weight: 800; text-align: center; }
+.site-footer { margin-top: 8px; padding: 46px max(22px, calc((100vw - 1120px) / 2)) 0; background: #0b1017; color: #d8dee8; }
+.site-footer-content { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; width: min(100%, 1120px); margin: 0 auto; padding: 0 0 34px; }
+.footer-about { max-width: 370px; }
+.footer-brand { display: inline-flex; align-items: center; gap: 9px; color: #f4f7fb; font: 700 22px "Fredoka", sans-serif; text-decoration: none; }
+.footer-brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border: 2px solid #e9f0f5; border-radius: 9px; color: #5de7c0; font: 800 18px "Nunito", sans-serif; transform: rotate(-5deg); }
+.footer-about > p { margin: 18px 0; color: #9da8b7; font-size: 12px; font-weight: 700; line-height: 1.9; }
+.footer-social-links { display: flex; flex-wrap: wrap; gap: 19px; }
+.footer-social-links a { color: #5de7c0; font-size: 10px; font-weight: 900; text-decoration: none; }
+.footer-contact { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.footer-contact h2 { margin: 0 0 3px; color: #f4f7fb; font: 600 17px "Fredoka", sans-serif; }
+.footer-contact a { color: #9da8b7; font-size: 11px; font-weight: 700; text-decoration: none; transition: color .18s; }
+.footer-contact a:hover, .footer-social-links a:hover { color: #fff; }
+.footer-legal { width: min(100%, 1210px); margin: 0 auto; padding: 20px 0 22px; border-top: 1px solid #202832; color: #a3adba; font-size: 9px; text-align: center; }
 
 .toast-stack { position: fixed; z-index: 20; top: 16px; right: 16px; display: grid; gap: 8px; width: min(330px, calc(100% - 32px)); pointer-events: none; }
 .toast { padding: 12px 15px; border: 1px solid #ebe3fb; border-radius: 13px; background: white; color: #594c74; box-shadow: 0 8px 30px #38215a20; font-size: 12px; font-weight: 900; animation: toast-in .25s ease-out; }
@@ -303,6 +315,15 @@ button.mode-choice:hover { transform: translateY(-2px); border-color: #cdbdf4; b
   .pet-button { width: 195px; height: 195px; }
   .pet-character { font-size: 105px; }
   .upgrade-list { max-height: 570px; }
+  .site-footer { padding-top: 35px; }
+  .site-footer-content { gap: 30px; }
+}
+
+@media (max-width: 520px) {
+  .site-footer { padding: 31px 22px 0; }
+  .site-footer-content { grid-template-columns: 1fr; gap: 27px; padding-bottom: 28px; }
+  .footer-about { max-width: none; }
+  .footer-about > p { max-width: 340px; }
 }
 
 @media (max-width: 390px) {
