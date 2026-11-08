@@ -4,7 +4,7 @@ Jogo clicker de mascotes feito com HTML, CSS e JavaScript. Não precisa de build
 
 ## Como funciona o jogo
 
-- Ao abrir o jogo, escolha o **Modo normal**, com progresso salvo, ou a **Corrida contra o tempo**, com partidas independentes de 1, 10, 30 ou 60 minutos. Ao zerar o relógio, a partida congela e mostra um resumo compartilhável.
+- Ao abrir o jogo, escolha o **Modo normal**, a **Corrida contra o tempo** ou o **Desafio com amigos**. No desafio, compartilhe um convite com duração de 1, 10, 30 ou 60 minutos; cada pessoa joga sua tentativa e envia o resultado ao grupo para comparar as moedas coletadas.
 - Clique no mascote principal para ganhar braincoins e subir de nível. A loja tem melhorias permanentes e boosts temporários x2 e x3; sequências de 5 e 12 cliques também ativam combos.
 - O acervo tem mais de 100 mascotes, de Comum a Supremo, incluindo o secreto Cometa L.F., uma referência discreta à origem familiar do jogo. Novos pets são desbloqueados gradualmente conforme você clica, e cada ovo fica mais caro para manter a progressão.
 - Na coleção, toque em um mascote que você já ganhou para ver a ficha, a renda passiva e a chance atual no ovo; use **Escolher para clicar** para colocá-lo na área principal. O mascote escolhido fica salvo no navegador.

@@ -4,6 +4,7 @@ const EGG_COST = 120;
 const EGG_COST_GROWTH = 1.16;
 const NEW_PET_CHANCE = 0.65;
 const COMBO_WINDOW_MS = 1800;
+const TIMED_RUN_DURATIONS = [60, 600, 1800, 3600];
 
 const pets = [
   { name: "Sapo Meme", emoji: "🐸", rarity: "Comum", cps: 0.5, weight: 12, unlockAt: 0, description: "O rei dos pulinhos e dos memes. Começou humilde, mas nunca para de render moedas." },
@@ -176,6 +177,7 @@ let comboCount = 0;
 let lastClickAt = 0;
 let currentMode = "menu";
 let timedRun = null;
+let pendingFriendChallengeDuration = null;
 let timedRunTimer = null;
 let timeExpiredPending = false;
 
@@ -354,7 +356,9 @@ function render() {
   ui.modeLabel.hidden = currentMode === "menu" || currentMode === "timed" || currentMode === "finished";
   document.getElementById("timer-panel").hidden = currentMode !== "timed";
   ui.openModeButton.hidden = currentMode === "timed" || currentMode === "finished";
-  ui.timerModeName.textContent = timedRun ? `CORRIDA · ${formatDuration(timedRun.durationSeconds)}` : "CORRIDA CONTRA O TEMPO";
+  ui.timerModeName.textContent = timedRun
+    ? `${timedRun.friendChallenge ? "DESAFIO COM AMIGOS" : "CORRIDA"} · ${formatDuration(timedRun.durationSeconds)}`
+    : "CORRIDA CONTRA O TEMPO";
   document.getElementById("timer-panel").classList.toggle("urgent", currentMode === "timed" && timedRun && timedRun.deadline - Date.now() <= 10_000);
   const timerExpired = currentMode === "timed" && timedRun && Date.now() >= timedRun.deadline;
   ui.clickButton.disabled = currentMode === "finished" || currentMode === "menu" || timerExpired;
@@ -794,9 +798,8 @@ function startNormalMode() {
   ui.modeDialog.close();
 }
 
-function startTimedRun(durationSeconds) {
-  const allowedDurations = [60, 600, 1800, 3600];
-  if (!allowedDurations.includes(durationSeconds)) return;
+function startTimedRun(durationSeconds, { friendChallenge = false, challengeUrl = null } = {}) {
+  if (!TIMED_RUN_DURATIONS.includes(durationSeconds)) return;
   if (ui.runDialog.open) ui.runDialog.close();
   state = defaultState();
   currentMode = "timed";
@@ -804,12 +807,32 @@ function startTimedRun(durationSeconds) {
   timeExpiredPending = false;
   timedRun = {
     durationSeconds,
+    friendChallenge,
+    challengeUrl,
     startedAt: Date.now(),
     deadline: Date.now() + durationSeconds * 1000
   };
   render();
   ui.modeDialog.close();
   renderTimer();
+}
+
+async function createFriendChallenge(durationSeconds) {
+  if (!TIMED_RUN_DURATIONS.includes(durationSeconds)) return;
+  const challengeUrl = new URL(window.location.href);
+  challengeUrl.searchParams.set("desafio", String(durationSeconds));
+  const invite = `🏆 DESAFIO PETVERSO! Temos ${formatDuration(durationSeconds)} para juntar o máximo de moedas. Quem fizer mais vence! Aceite o desafio: ${challengeUrl.href}`;
+  await shareMessage(invite, "Desafio com amigos no Petverso", "📋 Convite copiado! Envie para seus amigos.");
+  startTimedRun(durationSeconds, { friendChallenge: true, challengeUrl: challengeUrl.href });
+}
+
+function setupIncomingFriendChallenge() {
+  const requestedDuration = Number(new URLSearchParams(window.location.search).get("desafio"));
+  if (!TIMED_RUN_DURATIONS.includes(requestedDuration)) return;
+  pendingFriendChallengeDuration = requestedDuration;
+  document.getElementById("friend-challenge-invite-text").textContent =
+    `Seu amigo chamou você para uma corrida de ${formatDuration(requestedDuration)}. Junte mais moedas para vencer!`;
+  document.getElementById("friend-challenge-invite").hidden = false;
 }
 
 function openModeMenu() {
@@ -866,9 +889,11 @@ function finishTimedRun() {
     ui.runSummary.append(item);
   }
   document.getElementById("run-result-subtitle").textContent =
-    `Corrida de ${formatDuration(timedRun.durationSeconds)} concluída. Quer tentar bater esse recorde?`;
+    timedRun.friendChallenge
+      ? `Desafio de ${formatDuration(timedRun.durationSeconds)} concluído! Compartilhe o resultado no grupo e compare as moedas.`
+      : `Corrida de ${formatDuration(timedRun.durationSeconds)} concluída. Quer tentar bater esse recorde?`;
   document.getElementById("retry-run-button").textContent =
-    `🏁 Correr de novo · ${formatDuration(timedRun.durationSeconds)}`;
+    `${timedRun.friendChallenge ? "🏆 Tentar de novo" : "🏁 Correr de novo"} · ${formatDuration(timedRun.durationSeconds)}`;
   ui.runDialog.showModal();
 }
 
@@ -886,6 +911,10 @@ function updateTimedRun() {
 
 function getTimedShareMessage() {
   const secretFound = state.pets["Cometa L.F."] > 0;
+  if (timedRun.friendChallenge) {
+    const challengeUrl = timedRun.challengeUrl || window.location.href;
+    return `🏆 Resultado do desafio Petverso (${formatDuration(timedRun.durationSeconds)}): fiz ${formatNumber(state.totalClicks)} cliques e juntei ${formatNumber(state.totalCoinsEarned)} moedas${secretFound ? ", além de encontrar o raríssimo Cometa L.F. ☄️" : ""}! Quem juntar mais moedas vence. Sua vez: ${challengeUrl}`;
+  }
   return `🏁 Minha corrida no Petverso (${formatDuration(timedRun.durationSeconds)})! Fiz ${formatNumber(state.totalClicks)} cliques, juntei ${formatNumber(state.totalCoinsEarned)} moedas e coletei ${pets.filter((pet) => state.pets[pet.name] > 0).length} pets únicos${secretFound ? ", incluindo o raríssimo Cometa L.F. ☄️" : ". Ainda estou caçando o Cometa L.F. ☄️"} Você consegue superar? ${window.location.href}`;
 }
 
@@ -919,10 +948,13 @@ async function shareRecord() {
 
 async function shareTimedRecord() {
   if (!timedRun || currentMode !== "finished") return;
-  await shareMessage(getTimedShareMessage(), "Minha corrida no Petverso");
+  await shareMessage(
+    getTimedShareMessage(),
+    timedRun.friendChallenge ? "Resultado do desafio Petverso" : "Minha corrida no Petverso"
+  );
 }
 
-async function shareMessage(message, title) {
+async function shareMessage(message, title, copiedNotice = "📋 Recorde copiado! Manda no grupo!") {
   try {
     if (navigator.share) {
       await navigator.share({ title, text: message });
@@ -930,7 +962,7 @@ async function shareMessage(message, title) {
     }
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(message);
-      showToast("📋 Recorde copiado! Manda no grupo!");
+      showToast(copiedNotice);
       return;
     }
     const textarea = document.createElement("textarea");
@@ -941,7 +973,7 @@ async function shareMessage(message, title) {
     textarea.select();
     const copied = document.execCommand("copy");
     textarea.remove();
-    if (copied) showToast("📋 Recorde copiado! Manda no grupo!");
+    if (copied) showToast(copiedNotice);
     else showToast("Não foi possível copiar. Tente novamente.");
   } catch (error) {
     if (error.name !== "AbortError") {
@@ -971,10 +1003,26 @@ document.getElementById("normal-mode-button").addEventListener("click", startNor
 document.querySelectorAll(".duration-options [data-duration]").forEach((button) => {
   button.addEventListener("click", () => startTimedRun(Number(button.dataset.duration)));
 });
+document.querySelectorAll("[data-challenge-duration]").forEach((button) => {
+  button.addEventListener("click", () => createFriendChallenge(Number(button.dataset.challengeDuration)));
+});
+document.getElementById("accept-friend-challenge").addEventListener("click", () => {
+  if (pendingFriendChallengeDuration) {
+    startTimedRun(pendingFriendChallengeDuration, {
+      friendChallenge: true,
+      challengeUrl: window.location.href
+    });
+  }
+});
 ui.openModeButton.addEventListener("click", openModeMenu);
 document.getElementById("share-run-button").addEventListener("click", shareTimedRecord);
 document.getElementById("retry-run-button").addEventListener("click", () => {
-  if (timedRun) startTimedRun(timedRun.durationSeconds);
+  if (timedRun) {
+    startTimedRun(timedRun.durationSeconds, {
+      friendChallenge: timedRun.friendChallenge,
+      challengeUrl: timedRun.challengeUrl
+    });
+  }
 });
 document.getElementById("run-menu-button").addEventListener("click", openModeMenu);
 ui.runDialog.addEventListener("cancel", (event) => event.preventDefault());
@@ -1000,6 +1048,7 @@ ui.petDialog.addEventListener("close", () => {
 
 render();
 unregisterOldMonetagServiceWorker();
+setupIncomingFriendChallenge();
 ui.modeDialog.showModal();
 
 window.setInterval(updateTimedRun, 200);

@@ -172,6 +172,14 @@
     <p class="eyebrow">ESCOLHA SUA AVENTURA</p>
     <h2 id="mode-dialog-title">Como você quer jogar?</h2>
     <p class="mode-dialog-intro">Colecione sem pressa ou veja quantas moedas consegue farmar antes do relógio zerar!</p>
+    <div class="friend-challenge-invite" id="friend-challenge-invite" hidden>
+      <span class="friend-challenge-icon" aria-hidden="true">🏆</span>
+      <div class="friend-challenge-copy">
+        <strong>Você recebeu um desafio!</strong>
+        <span id="friend-challenge-invite-text">Jogue a mesma corrida e tente superar seu amigo.</span>
+      </div>
+      <button class="friend-accept-button" id="accept-friend-challenge" type="button">Aceitar desafio</button>
+    </div>
     <button class="mode-choice normal-choice" id="normal-mode-button" type="button">
       <span class="mode-choice-icon" aria-hidden="true">🌈</span>
       <span class="mode-choice-copy"><strong>Modo normal</strong><small>Jogue no seu ritmo. O progresso dura só nesta visita.</small></span>
@@ -189,7 +197,23 @@
         <button type="button" data-duration="3600">1 hora</button>
       </div>
     </div>
-    <p class="mode-dialog-note">A corrida é uma partida separada; ela não altera seu progresso do modo normal.</p>
+    <section class="friend-challenge-card" aria-labelledby="friend-challenge-title">
+      <div class="friend-challenge-heading">
+        <span class="friend-challenge-icon" aria-hidden="true">👥</span>
+        <div class="friend-challenge-copy">
+          <strong id="friend-challenge-title">Desafio com amigos</strong>
+          <span>Escolha o tempo, compartilhe o convite e disputem no grupo.</span>
+        </div>
+      </div>
+      <div class="friend-duration-options" aria-label="Escolha o tempo do desafio">
+        <button type="button" data-challenge-duration="60">1 min</button>
+        <button type="button" data-challenge-duration="600">10 min</button>
+        <button type="button" data-challenge-duration="1800">30 min</button>
+        <button type="button" data-challenge-duration="3600">1 hora</button>
+      </div>
+      <small>Vence quem juntar mais moedas. Cada pessoa joga sua tentativa e compartilha o resultado no grupo.</small>
+    </section>
+    <p class="mode-dialog-note">Cada corrida começa do zero e não altera o modo normal. Não precisa criar conta.</p>
   </dialog>
   <dialog class="run-dialog" id="run-dialog" aria-labelledby="run-dialog-title">
     <div class="run-result-icon" aria-hidden="true">🏁</div>

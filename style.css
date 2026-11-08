@@ -272,6 +272,21 @@ button.mode-choice:hover { transform: translateY(-2px); border-color: #cdbdf4; b
 .duration-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .duration-options button { min-height: 40px; padding: 7px 4px; border: 1px solid #e5dcf5; border-radius: 10px; background: #fff; color: #715b9b; font-size: 9px; font-weight: 900; cursor: pointer; transition: background .15s, color .15s, transform .15s; }
 .duration-options button:hover { transform: translateY(-1px); background: #845fed; color: white; }
+.friend-challenge-card, .friend-challenge-invite { margin-top: 10px; padding: 13px; border: 1px solid #d8eee6; border-radius: 16px; background: linear-gradient(120deg, #f1fff9, #fff); text-align: left; }
+.friend-challenge-heading, .friend-challenge-invite { display: flex; align-items: center; gap: 10px; }
+.friend-challenge-icon { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border-radius: 12px; background: #e0f7ed; font-size: 20px; }
+.friend-challenge-copy { display: grid; min-width: 0; gap: 3px; flex: 1; }
+.friend-challenge-copy strong { color: var(--ink); font-size: 12px; font-weight: 1000; }
+.friend-challenge-copy span { color: #89839a; font-size: 9px; font-weight: 700; line-height: 1.45; }
+.friend-duration-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 11px 0 8px; }
+.friend-duration-options button { min-height: 35px; padding: 6px 4px; border: 1px solid #cce9dc; border-radius: 10px; background: #fff; color: #39866e; font-size: 9px; font-weight: 900; cursor: pointer; transition: background .15s, color .15s, transform .15s; }
+.friend-duration-options button:hover { transform: translateY(-1px); background: #42b994; color: white; }
+.friend-challenge-card > small { display: block; color: #938ba0; font-size: 8px; font-weight: 800; line-height: 1.5; }
+.friend-challenge-invite { margin: 0 0 10px; border-color: #f2d99f; background: linear-gradient(120deg, #fff9e9, #fff); flex-wrap: wrap; }
+.friend-challenge-invite[hidden] { display: none; }
+.friend-challenge-invite .friend-challenge-icon { background: #fff0c6; }
+.friend-accept-button { width: 100%; min-height: 38px; border: 0; border-radius: 10px; background: #f1a640; color: white; font-size: 10px; font-weight: 900; cursor: pointer; }
+.friend-accept-button:hover { background: #dc8c2c; }
 .mode-dialog-note { margin: 14px 0 0; color: #aaa2b4; font-size: 9px; font-weight: 800; line-height: 1.5; }
 .run-dialog { text-align: center; }
 .run-result-icon { display: grid; place-items: center; width: 66px; height: 66px; margin: 0 auto 12px; border-radius: 22px; background: #fff4d9; font-size: 32px; }
@@ -343,6 +358,7 @@ button.mode-choice:hover { transform: translateY(-2px); border-color: #cdbdf4; b
   .pet-dialog { padding: 23px 17px 18px; }
   .mode-dialog, .run-dialog { padding: 22px 16px; }
   .duration-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .friend-duration-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .run-summary-grid { gap: 6px; }
   .run-summary-item { gap: 6px; padding: 8px 6px; }
 }
