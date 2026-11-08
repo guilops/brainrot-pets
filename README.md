@@ -1,4 +1,4 @@
-# Brainrot Pets
+# Petverso
 
 Jogo clicker de mascotes feito com HTML, CSS e JavaScript. Não precisa de build, servidor ou dependências: o GitHub Pages publica os arquivos diretamente e é gratuito para repositórios públicos.
 
@@ -12,7 +12,7 @@ Jogo clicker de mascotes feito com HTML, CSS e JavaScript. Não precisa de build
 
 ## Monetag
 
-O `sw.js` na raiz contém a configuração de zona Monetag fornecida para este site. O jogo registra esse service worker pelo caminho relativo `./sw.js`, compatível com o endereço de projeto do GitHub Pages (`/brainrot-pets/`).
+O `sw.js` na raiz contém a configuração de zona Monetag fornecida para este site. O jogo registra esse service worker pelo caminho relativo `./sw.js`, compatível com o endereço de projeto do GitHub Pages (`/petverso/`).
 
 Esse arquivo é uma integração de service worker; ele não contém o código de banner nem o de anúncio em vídeo recompensado. Os espaços de banner e recompensa continuam reservados até que os respectivos códigos de formato sejam fornecidos pela Monetag. A disponibilidade e o comportamento dos anúncios dependem das configurações da zona, do navegador e das políticas do provedor.
 
@@ -23,7 +23,7 @@ Antes de monetizar um jogo destinado a crianças, revise as configurações de a
 ### 1. Crie um repositório
 
 1. Entre em [github.com/new](https://github.com/new) e faça login ou crie uma conta.
-2. Dê um nome ao repositório, por exemplo `brainrot-pets`.
+2. Dê um nome ao repositório, por exemplo `petverso`.
 3. Selecione **Public**.
 4. Deixe desmarcada a opção para inicializar com README, `.gitignore` ou licença: os arquivos do jogo já estão neste projeto.
 5. Clique em **Create repository**.
@@ -35,9 +35,9 @@ Abra o PowerShell na pasta do jogo (`C:\Users\User\source\repos\Virau`) e execut
 ```powershell
 git init
 git add .
-git commit -m "Publica Brainrot Pets"
+git commit -m "Publica Petverso"
 git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/brainrot-pets.git
+git remote add origin https://github.com/SEU-USUARIO/petverso.git
 git push -u origin main
 ```
 
@@ -48,7 +48,7 @@ Se o Git solicitar autenticação, autorize a operação pelo navegador ou use o
 1. Na página do repositório, abra **Settings** → **Pages**.
 2. Em **Build and deployment** → **Source**, selecione **GitHub Actions**.
 3. Abra a aba **Actions** e aguarde o workflow **Publicar jogo no GitHub Pages** terminar com sucesso.
-4. A URL pública aparecerá em **Settings** → **Pages** e também no resumo da execução do workflow. Para este exemplo, o endereço será `https://SEU-USUARIO.github.io/brainrot-pets/`.
+4. A URL pública aparecerá em **Settings** → **Pages** e também no resumo da execução do workflow. Para este exemplo, o endereço será `https://SEU-USUARIO.github.io/petverso/`.
 
 O primeiro deploy pode levar alguns minutos. Depois disso, cada `git push` na branch `main` publica automaticamente as alterações.
 

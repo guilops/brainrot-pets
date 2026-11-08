@@ -886,7 +886,7 @@ function updateTimedRun() {
 
 function getTimedShareMessage() {
   const secretFound = state.pets["Cometa L.F."] > 0;
-  return `🏁 Minha corrida no Brainrot Pets (${formatDuration(timedRun.durationSeconds)})! Fiz ${formatNumber(state.totalClicks)} cliques, juntei ${formatNumber(state.totalCoinsEarned)} moedas e coletei ${pets.filter((pet) => state.pets[pet.name] > 0).length} pets únicos${secretFound ? ", incluindo o raríssimo Cometa L.F. ☄️" : ". Ainda estou caçando o Cometa L.F. ☄️"} Você consegue superar? ${window.location.href}`;
+  return `🏁 Minha corrida no Petverso (${formatDuration(timedRun.durationSeconds)})! Fiz ${formatNumber(state.totalClicks)} cliques, juntei ${formatNumber(state.totalCoinsEarned)} moedas e coletei ${pets.filter((pet) => state.pets[pet.name] > 0).length} pets únicos${secretFound ? ", incluindo o raríssimo Cometa L.F. ☄️" : ". Ainda estou caçando o Cometa L.F. ☄️"} Você consegue superar? ${window.location.href}`;
 }
 
 function playTone(frequency, duration, waveform, volume = 0.07) {
@@ -913,13 +913,13 @@ function playTone(frequency, duration, waveform, volume = 0.07) {
 async function shareRecord() {
   const best = formatNumber(Math.floor(state.coins));
   const secretFound = state.pets["Cometa L.F."] > 0;
-  const message = `Joguei Brainrot Pets! 🧠 Tenho ${best} braincoins, ${getPetCount()} pets e ${secretFound ? "encontrei o raríssimo Cometa L.F.! ☄️" : "ainda estou caçando o Cometa L.F. secreto ☄️"} Consegue superar meu recorde? ${window.location.href}`;
-  await shareMessage(message, "Meu recorde no Brainrot Pets");
+  const message = `Joguei Petverso! 🪐 Tenho ${best} braincoins, ${getPetCount()} pets e ${secretFound ? "encontrei o raríssimo Cometa L.F.! ☄️" : "ainda estou caçando o Cometa L.F. secreto ☄️"} Consegue superar meu recorde? ${window.location.href}`;
+  await shareMessage(message, "Meu recorde no Petverso");
 }
 
 async function shareTimedRecord() {
   if (!timedRun || currentMode !== "finished") return;
-  await shareMessage(getTimedShareMessage(), "Minha corrida no Brainrot Pets");
+  await shareMessage(getTimedShareMessage(), "Minha corrida no Petverso");
 }
 
 async function shareMessage(message, title) {
