@@ -951,14 +951,16 @@ async function shareMessage(message, title) {
   }
 }
 
-function registerMonetagServiceWorker() {
-  if (!("serviceWorker" in navigator) || window.location.protocol === "file:") return;
+function unregisterOldMonetagServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
 
-  navigator.serviceWorker.register("./sw.js", { scope: "./" })
-    .then(() => console.info("Service worker da Monetag registrado."))
-    .catch((error) => {
-      console.error("Não foi possível registrar o service worker da Monetag.", error);
-    });
+  const oldWorkerUrl = new URL("./sw.js", window.location.href).href;
+  navigator.serviceWorker.getRegistrations()
+    .then((registrations) => registrations
+      .filter((registration) => [registration.active, registration.waiting, registration.installing]
+        .some((worker) => worker && worker.scriptURL === oldWorkerUrl))
+      .forEach((registration) => registration.unregister()))
+    .catch((error) => console.error("Não foi possível remover o service worker antigo.", error));
 }
 
 function applyOfflineEarnings() {
@@ -997,7 +999,7 @@ ui.petDialog.addEventListener("close", () => {
 });
 
 render();
-registerMonetagServiceWorker();
+unregisterOldMonetagServiceWorker();
 ui.modeDialog.showModal();
 
 window.setInterval(updateTimedRun, 200);

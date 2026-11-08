@@ -12,9 +12,7 @@ Jogo clicker de mascotes feito com HTML, CSS e JavaScript. Não precisa de build
 
 ## Monetag
 
-O `sw.js` na raiz contém a configuração de zona Monetag fornecida para este site. O jogo registra esse service worker pelo caminho relativo `./sw.js`, compatível com o endereço de projeto do GitHub Pages (`/petverso/`).
-
-Esse arquivo é uma integração de service worker; ele não contém o código de banner nem o de anúncio em vídeo recompensado. Os espaços de banner e recompensa continuam reservados até que os respectivos códigos de formato sejam fornecidos pela Monetag. A disponibilidade e o comportamento dos anúncios dependem das configurações da zona, do navegador e das políticas do provedor.
+O jogo usa a tag da zona Monetag `12218404` no final de `index.html`. O antigo service worker da Monetag não é mais registrado; o jogo remove registros antigos quando é aberto.
 
 Antes de monetizar um jogo destinado a crianças, revise as configurações de adequação de anúncios, privacidade e consentimento para a sua audiência e jurisdição.
 
@@ -67,7 +65,7 @@ Confira o resultado na aba **Actions**. Quando a execução terminar com sucesso
 ## Personalizar antes de compartilhar
 
 - Edite os mascotes, seus nomes, raridades e ganhos em `script.js`.
-- O service worker Monetag fica em `sw.js` e é registrado por `script.js`.
+- A tag ativa de monetização fica em `index.html`; `sw.js` foi desativado.
 - O espaço de banner e a integração de anúncio recompensado em `index.html` continuam reservados até você fornecer os códigos específicos desses formatos.
 
 O progresso dura apenas durante a visita; não há conta, sincronização entre dispositivos ou banco de dados. O GitHub Pages hospeda o site estático gratuitamente, mas não oferece um servidor para processar pagamentos, contas ou dados de jogadores.
