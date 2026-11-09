@@ -248,6 +248,14 @@
     </div>
     <button class="pet-select-button" id="pet-select-button" type="button">Escolher para clicar</button>
   </dialog>
+  <dialog class="copy-dialog" id="copy-dialog" aria-labelledby="copy-dialog-title">
+    <button class="pet-dialog-close" id="copy-dialog-close" type="button" aria-label="Fechar compartilhamento">×</button>
+    <p class="eyebrow">COMPARTILHAR</p>
+    <h2 id="copy-dialog-title">Envie para seus amigos</h2>
+    <p class="copy-dialog-hint" id="copy-dialog-hint">O texto está selecionado. Copie e cole na conversa.</p>
+    <textarea id="copy-dialog-text" readonly rows="5" aria-label="Texto e link para compartilhar"></textarea>
+    <button class="pet-select-button" id="copy-dialog-copy" type="button">Copiar convite</button>
+  </dialog>
   <script src="script.js"></script>
   <script>(function(s){s.dataset.zone='12218404',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 </body>

@@ -238,6 +238,13 @@ h1 { margin-bottom: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.45px
 .pet-dialog[open] { animation: reveal-pop .22s ease-out; }
 .pet-dialog-close { position: absolute; top: 12px; right: 13px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 11px; background: #f2eef8; color: #746889; font-size: 24px; line-height: 1; cursor: pointer; }
 .pet-dialog-close:hover { background: #e9e0f8; }
+.copy-dialog { position: fixed; width: min(420px, calc(100% - 32px)); max-width: none; max-height: min(90vh, 650px); margin: auto; padding: 28px 24px 22px; border: 1px solid #eee7f7; border-radius: 24px; background: linear-gradient(160deg, #fff 55%, #f8f3ff); color: var(--ink); box-shadow: 0 22px 80px #25143c44; }
+.copy-dialog::backdrop { background: rgba(43, 30, 68, .58); backdrop-filter: blur(4px); }
+.copy-dialog[open] { animation: reveal-pop .22s ease-out; }
+.copy-dialog h2 { margin: 0 35px 7px 0; font-size: 23px; }
+.copy-dialog-hint { margin: 0 0 12px; color: #8c829e; font-size: 11px; font-weight: 700; line-height: 1.5; }
+.copy-dialog textarea { display: block; width: 100%; min-height: 110px; margin-bottom: 12px; padding: 11px; border: 1px solid #e3dcef; border-radius: 12px; background: #fbf9fe; color: #514765; font: 700 11px/1.5 "Nunito", sans-serif; resize: vertical; user-select: text; }
+.copy-dialog .pet-select-button { min-height: 42px; }
 .pet-detail-art { display: grid; place-items: center; width: 112px; height: 112px; margin: 5px auto 14px; border: 1px solid #efe7ff; border-radius: 34px; background: radial-gradient(circle at 40% 30%, #fff 0, #f8f2ff 72%); font-size: 68px; filter: drop-shadow(0 9px 8px #71568c1b); }
 .pet-detail-eyebrow { margin-bottom: 5px; }
 .pet-dialog h2 { margin: 0 0 8px; font-size: 26px; }

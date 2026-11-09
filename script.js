@@ -1051,6 +1051,7 @@ async function shareTimedRecord() {
 }
 
 async function shareMessage(message, title, copiedNotice = "📋 Recorde copiado! Manda no grupo!", shareUrl = null) {
+  const copiedText = shareUrl ? `${message} ${shareUrl}` : message;
   try {
     if (navigator.share) {
       const shareData = { title, text: message };
@@ -1058,42 +1059,91 @@ async function shareMessage(message, title, copiedNotice = "📋 Recorde copiado
       await navigator.share(shareData);
       return;
     }
-    const copiedText = shareUrl ? `${message} ${shareUrl}` : message;
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(copiedText);
-      showToast(copiedNotice);
-      return;
-    }
-    const textarea = document.createElement("textarea");
-    textarea.value = copiedText;
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.append(textarea);
-    textarea.select();
-    const copied = document.execCommand("copy");
-    textarea.remove();
-    if (copied) showToast(copiedNotice);
-    else showToast("Não foi possível copiar. Tente novamente.");
   } catch (error) {
     if (error.name !== "AbortError") {
       console.error("Não foi possível compartilhar o recorde.", error);
-      if (shareUrl) {
-        const textarea = document.createElement("textarea");
-        textarea.value = `${message} ${shareUrl}`;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.append(textarea);
-        textarea.select();
-        const copied = document.execCommand("copy");
-        textarea.remove();
-        if (copied) {
-          showToast(copiedNotice);
-          return;
-        }
-      }
-      showToast("Não foi possível compartilhar agora.");
+    } else if (!shareUrl) {
+      return;
     }
   }
+  await copyShareText(copiedText, title, copiedNotice);
+}
+
+async function copyShareText(text, title, copiedNotice) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      showToast(copiedNotice);
+      return;
+    }
+  } catch (error) {
+    console.info("A cópia automática não está disponível; exibindo o texto para cópia manual.", error);
+  }
+
+  const temporaryField = document.createElement("textarea");
+  temporaryField.value = text;
+  temporaryField.style.position = "fixed";
+  temporaryField.style.opacity = "0";
+  document.body.append(temporaryField);
+  temporaryField.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  temporaryField.remove();
+  if (copied) {
+    showToast(copiedNotice);
+    return;
+  }
+  await openShareCopyDialog(text, title);
+}
+
+function openShareCopyDialog(text, title) {
+  const dialog = document.getElementById("copy-dialog");
+  const field = document.getElementById("copy-dialog-text");
+  document.getElementById("copy-dialog-title").textContent = title || "Envie para seus amigos";
+  document.getElementById("copy-dialog-hint").textContent =
+    "O texto está selecionado. Copie e cole na conversa dos seus amigos.";
+  field.value = text;
+  dialog.showModal();
+  window.requestAnimationFrame(() => {
+    field.focus();
+    field.select();
+  });
+  return new Promise((resolve) => dialog.addEventListener("close", resolve, { once: true }));
+}
+
+async function copyShareDialogText() {
+  const dialog = document.getElementById("copy-dialog");
+  const field = document.getElementById("copy-dialog-text");
+  const hint = document.getElementById("copy-dialog-hint");
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(field.value);
+      showToast("📋 Texto copiado! Agora é só enviar.");
+      dialog.close();
+      return;
+    }
+  } catch (error) {
+    console.info("A cópia automática ainda não está disponível.", error);
+  }
+
+  field.focus();
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  if (copied) {
+    showToast("📋 Texto copiado! Agora é só enviar.");
+    dialog.close();
+    return;
+  }
+  hint.textContent = "Selecione o texto acima e use Copiar no menu do aparelho ou Ctrl+C.";
 }
 
 function unregisterOldMonetagServiceWorker() {
@@ -1129,6 +1179,10 @@ document.getElementById("accept-friend-challenge").addEventListener("click", () 
 });
 ui.openModeButton.addEventListener("click", openModeMenu);
 document.getElementById("share-run-button").addEventListener("click", shareTimedRecord);
+document.getElementById("copy-dialog-copy").addEventListener("click", copyShareDialogText);
+document.getElementById("copy-dialog-close").addEventListener("click", () => {
+  document.getElementById("copy-dialog").close();
+});
 document.getElementById("retry-run-button").addEventListener("click", () => {
   if (timedRun) {
     startTimedRun(timedRun.durationSeconds, {
